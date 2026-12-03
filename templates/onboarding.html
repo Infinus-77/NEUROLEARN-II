@@ -1,136 +1,319 @@
 {% extends "base.html" %}
 {% block title %}{{ t.get('memory_check_title', 'Memory Check') }} — NeuroLearn 2.0{% endblock %}
+
 {% block content %}
-<div class="onboarding-container" style="max-width: 600px; margin: 0 auto;">
+<main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
 
-    <!-- Welcome Header -->
-    <div style="text-align:center; margin-bottom:28px; padding: 28px 20px 0;">
-        <div style="font-size:72px; margin-bottom:12px;">🧠</div>
-        <h1 style="font-family:var(--font-heading); font-size:28px; color:var(--text-primary); margin-bottom:8px;">
-            {{ t.get('hello', 'Welcome') }}, {{ name }}!
+  <!-- Welcome & Protocol Banner -->
+  <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-outline-variant/30 flex flex-col gap-6">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span class="px-3 py-1 rounded-full bg-primary-fixed text-primary font-bold text-xs">Mini-Cog Protocol</span>
+          <span class="text-on-surface-variant text-xs">• MoHFW Cognitive Care Guidelines</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+          {{ t.get('hello', 'Welcome') }}, {{ name }}!
         </h1>
-        <p style="font-size:18px; color:var(--text-secondary); line-height:1.6;">
-            {{ t.get('memory_check_sub', "Let's do a quick memory check before we start your brain exercises. This takes just 2 minutes. 😊") }}
+        <p class="text-sm sm:text-base text-on-surface-variant max-w-2xl mt-1">
+          {{ t.get('memory_check_sub', "Let's do a quick 2-minute baseline memory check before we begin your daily brain exercises.") }}
         </p>
+      </div>
+      <button type="button" class="self-start lg:self-center shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim transition-all shadow-sm font-bold text-sm cursor-pointer active:scale-95" onclick="speakCurrentStep()">
+        <span class="material-symbols-outlined text-[22px]">volume_up</span>
+        <span>{{ t.get('hear_words', 'Spoken Guidance') }}</span>
+      </button>
     </div>
 
-    <!-- Progress -->
-    <div class="step-indicator" style="display:flex; justify-content:center; gap:12px; margin-bottom:24px;">
-        <div class="step-dot active" id="dot-1"></div>
-        <div class="step-dot" id="dot-2"></div>
-        <div class="step-dot" id="dot-3"></div>
+    <!-- Step Indicator Tracker -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-2 border-t border-outline-variant/20">
+      <div id="step-indicator-1" class="flex items-center gap-2.5 p-3 rounded-2xl bg-primary text-on-primary transition-all">
+        <div class="w-8 h-8 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center font-bold text-sm shrink-0">1</div>
+        <div class="flex flex-col overflow-hidden">
+          <span class="font-bold text-xs sm:text-sm truncate">Registration</span>
+          <span class="text-[11px] opacity-85 hidden sm:inline truncate">3 Word Anchors</span>
+        </div>
+      </div>
+      <div id="step-indicator-2" class="flex items-center gap-2.5 p-3 rounded-2xl bg-surface-container-low text-on-surface transition-all">
+        <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-sm shrink-0">2</div>
+        <div class="flex flex-col overflow-hidden">
+          <span class="font-bold text-xs sm:text-sm truncate">Clock Draw</span>
+          <span class="text-[11px] text-on-surface-variant hidden sm:inline truncate">Executive Test</span>
+        </div>
+      </div>
+      <div id="step-indicator-3" class="flex items-center gap-2.5 p-3 rounded-2xl bg-surface-container-low text-on-surface transition-all">
+        <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-sm shrink-0">3</div>
+        <div class="flex flex-col overflow-hidden">
+          <span class="font-bold text-xs sm:text-sm truncate">Recall</span>
+          <span class="text-[11px] text-on-surface-variant hidden sm:inline truncate">Memory Check</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1: Word Registration -->
+  <section id="phase-1" class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-md border border-outline-variant/30 flex flex-col gap-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
+          <span class="material-symbols-outlined text-[28px]">hearing</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-secondary uppercase tracking-wider">Step 1 of 3</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-on-surface">{{ t.get('phase1_title', 'Remember These 3 Words') }}</h2>
+        </div>
+      </div>
+      <button type="button" onclick="speakWords()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-secondary-container text-on-secondary-container hover:brightness-105 transition-all shadow-sm font-bold text-sm active:scale-95 cursor-pointer">
+        <span class="material-symbols-outlined text-[22px]">record_voice_over</span>
+        <span>{{ t.get('hear_words', 'Hear Words Read Aloud') }}</span>
+      </button>
     </div>
 
-    <!-- PHASE 1: Remember Words -->
-    <div class="step-card" id="phase-1">
-        <h2 class="step-title">{{ t.get('phase1_title', '📝 Remember These 3 Words') }}</h2>
-        <p class="step-subtitle" style="font-size:18px;">
-            {{ t.get('phase1_sub', 'Your caregiver will read these words to you. Try to remember them!') }}
-        </p>
+    <p class="text-sm sm:text-base text-on-surface-variant">
+      {{ t.get('phase1_sub', 'Please read and listen carefully. Try to hold them in your mind — you will be asked to recall them in a few moments.') }}
+    </p>
 
-        <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin:28px 0;">
-            {% for word in minicog_words %}
-            <div style="padding:20px 32px; background:var(--primary-light); border:3px solid var(--primary); border-radius:var(--radius-md); font-size:32px; font-weight:900; color:var(--primary-dark);">
-                {{ word }}
+    <!-- Word Anchors Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-2">
+      {% set word_icons = ['nutrition', 'wb_sunny', 'chair'] %}
+      {% for word in minicog_words %}
+      <div class="group relative rounded-3xl bg-surface-container-low p-6 flex flex-col items-center text-center gap-2 border border-outline-variant/30 hover:border-primary/50 transition-all shadow-sm">
+        <div class="w-16 h-16 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary mb-1">
+          <span class="material-symbols-outlined text-[36px]">
+            {% if loop.index0 == 0 %}psychology{% elif loop.index0 == 1 %}wb_sunny{% else %}spa{% endif %}
+          </span>
+        </div>
+        <span class="px-3 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-bold text-xs">
+          Word 0{{ loop.index }}
+        </span>
+        <span class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-wide uppercase">
+          {{ word }}
+        </span>
+        <p class="text-xs text-on-surface-variant mt-1">Focus gently on this anchor</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-outline-variant/20">
+      <span class="text-xs text-on-surface-variant flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+        <span>Take as much time as needed. No rush at all.</span>
+      </span>
+      <button type="button" onclick="goToPhase(2)" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-primary text-on-primary font-bold text-base shadow-md hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <span>{{ t.get('remembered_them_btn', "I've Remembered Them") }}</span>
+        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PHASE 2: Clock Drawing Test -->
+  <section id="phase-2" class="hidden bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-md border border-outline-variant/30 flex flex-col gap-6">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+        <span class="material-symbols-outlined text-[28px]">schedule</span>
+      </div>
+      <div>
+        <span class="text-xs font-bold text-primary uppercase tracking-wider">Step 2 of 3</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-on-surface">{{ t.get('phase2_title', 'Clock Drawing Test') }}</h2>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-2xl bg-surface-container-low flex items-start gap-3 border border-outline-variant/20">
+      <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">info</span>
+      <p class="text-sm sm:text-base text-on-surface">
+        <strong>{{ t.get('phase2_sub', 'Ask the patient to draw a clock showing 10 past 11 (11:10) on a piece of paper or on screen.') }}</strong>
+      </p>
+    </div>
+
+    <!-- Clock Model & Scoring Workbench -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Reference SVG Clock Canvas -->
+      <div class="lg:col-span-6 flex flex-col gap-3 bg-surface-container-low p-4 sm:p-5 rounded-3xl border border-outline-variant/30">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-on-surface">Target Reference Visual</span>
+          <span class="px-2.5 py-1 rounded-full bg-primary text-on-primary">Time: 11:10</span>
+        </div>
+        <div class="relative w-full aspect-square max-w-xs mx-auto bg-surface-container-lowest rounded-2xl p-4 flex items-center justify-center shadow-inner border border-outline-variant/20">
+          <svg viewBox="0 0 320 320" class="w-full h-full text-on-surface select-none">
+            <circle cx="160" cy="160" r="140" fill="none" stroke="currentColor" stroke-width="4" class="text-outline-variant opacity-40"></circle>
+            <circle cx="159" cy="161" r="138" fill="none" stroke="currentColor" stroke-width="3" class="text-primary"></circle>
+            <circle cx="160" cy="160" r="6" fill="currentColor" class="text-primary"></circle>
+            <!-- Clock numbers -->
+            <text x="160" y="50" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">12</text>
+            <text x="228" y="72" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">1</text>
+            <text x="272" y="115" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">2</text>
+            <text x="288" y="168" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">3</text>
+            <text x="270" y="222" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">4</text>
+            <text x="226" y="268" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">5</text>
+            <text x="160" y="284" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">6</text>
+            <text x="94" y="268" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">7</text>
+            <text x="50" y="222" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">8</text>
+            <text x="32" y="168" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">9</text>
+            <text x="50" y="115" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">10</text>
+            <text x="94" y="70" font-size="20" font-weight="bold" text-anchor="middle" fill="currentColor">11</text>
+            <!-- Minute hand pointing to 2 (10 min past) -->
+            <line x1="160" y1="160" x2="240" y2="112" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="text-primary"></line>
+            <!-- Hour hand pointing to 11 -->
+            <line x1="160" y1="160" x2="112" y2="96" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="text-secondary"></line>
+          </svg>
+        </div>
+        <p class="text-center text-xs text-on-surface-variant">Standard 11:10 Clock Target Configuration</p>
+      </div>
+
+      <!-- Caregiver / Clinician Evaluation Radios -->
+      <div class="lg:col-span-6 flex flex-col gap-3">
+        <span class="text-sm font-bold text-on-surface">{{ t.get('how_patient_did', 'How did the patient do?') }}</span>
+        
+        <div class="flex flex-col gap-2.5" id="clockScoringOptions">
+          <!-- Normal -->
+          <label class="cursor-pointer p-4 rounded-2xl bg-surface-container-high border-2 border-primary transition-all flex items-start gap-3 hover:bg-primary-fixed/20" onclick="selectClock(2, this)" id="clock-normal">
+            <input type="radio" name="clockScoreRadio" value="2" class="mt-1 w-5 h-5 accent-primary cursor-pointer">
+            <div class="flex flex-col">
+              <span class="text-sm sm:text-base font-bold text-on-surface">{{ t.get('clock_normal', 'Normal (2 Points)') }}</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">All 12 numbers placed correctly, hands clearly point to 11:10.</span>
             </div>
-            {% endfor %}
-        </div>
+          </label>
 
-        <button class="btn-tts-hero mb-24" onclick="speakWords()" style="width:100%; margin-bottom:16px;">
-            <i class="fas fa-volume-up"></i> {{ t.get('hear_words', 'Hear the words read aloud') }}
-        </button>
-
-        <p style="font-size:16px; color:var(--text-muted); text-align:center; margin-bottom:20px;">
-            {{ t.get('study_words_hint', '⏱️ Study the words for a moment, then click below.') }}
-        </p>
-
-        <button class="btn-primary btn-big" onclick="goToPhase(2)">
-            {{ t.get('remembered_them_btn', "I've remembered them →") }}
-        </button>
-    </div>
-
-    <!-- PHASE 2: Clock Drawing -->
-    <div class="step-card hidden" id="phase-2">
-        <h2 class="step-title">{{ t.get('phase2_title', '🕒 Clock Drawing Test') }}</h2>
-        <p class="step-subtitle" style="font-size:18px;">
-            {{ t.get('phase2_sub', 'Ask the patient to draw a clock showing 10 past 11 (or any time you choose).') }}
-        </p>
-
-        <div style="text-align:center; margin:20px 0 24px;">
-            <div style="width:160px; height:160px; border:4px solid var(--border); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:48px; background:var(--bg-warm);">
-                🕐
+          <!-- Partial -->
+          <label class="cursor-pointer p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 transition-all flex items-start gap-3 hover:bg-surface-container-high" onclick="selectClock(1, this)" id="clock-partial">
+            <input type="radio" name="clockScoreRadio" value="1" class="mt-1 w-5 h-5 accent-primary cursor-pointer">
+            <div class="flex flex-col">
+              <span class="text-sm sm:text-base font-bold text-on-surface">{{ t.get('clock_partial', 'Partial (1 Point)') }}</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">Minor spatial crowding or hand lengths slightly imprecise.</span>
             </div>
+          </label>
+
+          <!-- Unable -->
+          <label class="cursor-pointer p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 transition-all flex items-start gap-3 hover:bg-surface-container-high" onclick="selectClock(0, this)" id="clock-unable">
+            <input type="radio" name="clockScoreRadio" value="0" class="mt-1 w-5 h-5 accent-primary cursor-pointer">
+            <div class="flex flex-col">
+              <span class="text-sm sm:text-base font-bold text-on-surface">{{ t.get('clock_unable', 'Unable / Abnormal (0 Points)') }}</span>
+              <span class="text-xs text-on-surface-variant mt-0.5">Cannot draw clock circle or numbers/hands unrecognizable.</span>
+            </div>
+          </label>
         </div>
 
-        <p style="font-size:17px; font-weight:700; margin-bottom:12px; color:var(--text-primary);">{{ t.get('how_patient_did', 'How did the patient do?') }}</p>
+        <input type="hidden" id="clock-score" value="2">
 
-        <div class="stage-option" onclick="selectClock(2, this)" id="clock-normal">
-            <div class="stage-option-label">{{ t.get('clock_normal', '✅ Normal — All numbers present, hands show correct time') }}</div>
+        <div class="flex items-center gap-3 pt-4 mt-auto">
+          <button type="button" onclick="goToPhase(1)" class="w-1/3 py-3.5 rounded-2xl bg-surface-container text-on-surface font-bold text-sm hover:bg-surface-container-high transition-all cursor-pointer">
+            {{ t.get('back_btn', '← Back') }}
+          </button>
+          <button type="button" onclick="goToPhase(3)" class="w-2/3 py-3.5 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-md hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span>{{ t.get('next_btn', 'Next to Recall →') }}</span>
+          </button>
         </div>
-        <div class="stage-option" onclick="selectClock(1, this)" id="clock-partial">
-            <div class="stage-option-label">{{ t.get('clock_partial', '⚠️ Partial — Some numbers missing or time is slightly off') }}</div>
-        </div>
-        <div class="stage-option" onclick="selectClock(0, this)" id="clock-unable">
-            <div class="stage-option-label">{{ t.get('clock_unable', '❌ Unable — Cannot draw a recognizable clock') }}</div>
-        </div>
+      </div>
+    </div>
+  </section>
 
-        <input type="hidden" id="clock-score" value="1">
-
-        <div style="display:flex; gap:12px; margin-top:20px;">
-            <button class="btn-secondary" onclick="goToPhase(1)" style="width:40%;">{{ t.get('back_btn', '← BACK') }}</button>
-            <button class="btn-primary" onclick="goToPhase(3)" style="width:60%;">{{ t.get('next_btn', 'NEXT →') }}</button>
-        </div>
+  <!-- PHASE 3: Delayed Recall -->
+  <section id="phase-3" class="hidden bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-md border border-outline-variant/30 flex flex-col gap-6">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
+        <span class="material-symbols-outlined text-[28px]">psychology</span>
+      </div>
+      <div>
+        <span class="text-xs font-bold text-secondary uppercase tracking-wider">Step 3 of 3</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-on-surface">{{ t.get('phase3_title', 'Recall the 3 Words') }}</h2>
+      </div>
     </div>
 
-    <!-- PHASE 3: Word Recall -->
-    <div class="step-card hidden" id="phase-3">
-        <h2 class="step-title">{{ t.get('phase3_title', '🗣️ Remember the 3 Words?') }}</h2>
-        <p class="step-subtitle" style="font-size:18px;">
-            {{ t.get('phase3_sub', 'What were the 3 words from the beginning? Ask the patient to recall them.') }}
-        </p>
+    <p class="text-sm sm:text-base text-on-surface-variant">
+      {{ t.get('phase3_sub', 'What were the 3 words from the beginning? Ask the patient to recall them. Tap the mic to speak or type.') }}
+    </p>
 
-        <div class="form-group">
-            <label class="form-label">{{ t.get('word_1', 'Word 1') }}</label>
-            <input type="text" id="recall-1" class="form-input" placeholder="..." style="font-size:20px;">
+    <!-- 3 Input Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-surface-container-low p-4 rounded-2xl flex flex-col gap-2 border border-outline-variant/30">
+        <label class="text-xs font-bold text-on-surface flex items-center justify-between">
+          <span>{{ t.get('word_1', 'Word 1') }}</span>
+          <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+        </label>
+        <div class="relative flex items-center">
+          <input type="text" id="recall-1" placeholder="..." class="w-full h-12 bg-surface-container-lowest rounded-xl px-3 pr-10 text-base font-bold text-on-surface outline-none border border-outline-variant/40 focus:border-primary">
+          <button type="button" onclick="startVoiceRecall(1)" class="absolute right-1 w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center hover:bg-secondary-fixed-dim transition-all">
+            <span class="material-symbols-outlined text-[18px]">mic</span>
+          </button>
         </div>
-        <div class="form-group">
-            <label class="form-label">{{ t.get('word_2', 'Word 2') }}</label>
-            <input type="text" id="recall-2" class="form-input" placeholder="..." style="font-size:20px;">
-        </div>
-        <div class="form-group">
-            <label class="form-label">{{ t.get('word_3', 'Word 3') }}</label>
-            <input type="text" id="recall-3" class="form-input" placeholder="..." style="font-size:20px;">
-        </div>
+      </div>
 
-        <button class="voice-btn" onclick="startVoiceRecall()" title="{{ t.get('tap_mic_speak', 'Tap mic to speak answers') }}" style="margin:8px auto; display:block;">
-            <i class="fas fa-microphone"></i>
-        </button>
-        <p class="text-center text-muted" id="mic-hint" style="font-size:14px; margin-bottom:16px;">{{ t.get('tap_mic_speak', 'Tap mic to speak answers') }}</p>
-
-        <!-- Mini-Cog Result (shown after evaluation) -->
-        <div id="minicog-result" style="display:none; text-align:center; padding:20px; background:var(--primary-light); border-radius:var(--radius-md); border:2.5px solid var(--primary); margin-bottom:20px;">
-            <div style="font-size:48px; margin-bottom:8px;" id="minicog-emoji">🧠</div>
-            <h3 id="minicog-stage-text" style="font-size:22px; font-weight:900; margin-bottom:8px;"></h3>
-            <p id="minicog-desc" style="font-size:16px; color:var(--text-secondary);"></p>
+      <div class="bg-surface-container-low p-4 rounded-2xl flex flex-col gap-2 border border-outline-variant/30">
+        <label class="text-xs font-bold text-on-surface flex items-center justify-between">
+          <span>{{ t.get('word_2', 'Word 2') }}</span>
+          <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+        </label>
+        <div class="relative flex items-center">
+          <input type="text" id="recall-2" placeholder="..." class="w-full h-12 bg-surface-container-lowest rounded-xl px-3 pr-10 text-base font-bold text-on-surface outline-none border border-outline-variant/40 focus:border-primary">
+          <button type="button" onclick="startVoiceRecall(2)" class="absolute right-1 w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center hover:bg-secondary-fixed-dim transition-all">
+            <span class="material-symbols-outlined text-[18px]">mic</span>
+          </button>
         </div>
+      </div>
 
-        <div style="display:flex; gap:12px; margin-top:8px;">
-            <button class="btn-secondary" onclick="goToPhase(2)" style="width:40%;" id="back-btn-3">{{ t.get('back_btn', '← BACK') }}</button>
-            <button class="btn-primary" onclick="submitMiniCog()" style="width:60%;" id="submit-btn">{{ t.get('evaluate_btn', 'EVALUATE →') }}</button>
+      <div class="bg-surface-container-low p-4 rounded-2xl flex flex-col gap-2 border border-outline-variant/30">
+        <label class="text-xs font-bold text-on-surface flex items-center justify-between">
+          <span>{{ t.get('word_3', 'Word 3') }}</span>
+          <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+        </label>
+        <div class="relative flex items-center">
+          <input type="text" id="recall-3" placeholder="..." class="w-full h-12 bg-surface-container-lowest rounded-xl px-3 pr-10 text-base font-bold text-on-surface outline-none border border-outline-variant/40 focus:border-primary">
+          <button type="button" onclick="startVoiceRecall(3)" class="absolute right-1 w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center hover:bg-secondary-fixed-dim transition-all">
+            <span class="material-symbols-outlined text-[18px]">mic</span>
+          </button>
         </div>
-
-        <button id="finish-btn" class="btn-primary btn-big" onclick="completeOnboarding()" style="display:none; width:100%; margin-top:12px;">
-            {{ t.get('start_exercises_btn', '🎮 START BRAIN EXERCISES →') }}
-        </button>
+      </div>
     </div>
-</div>
-{% endblock %}
 
-{% block scripts %}
+    <div class="flex items-center justify-center gap-2 py-1">
+      <button type="button" onclick="startVoiceRecall()" class="px-4 py-2 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold text-xs flex items-center gap-1.5 shadow-xs hover:brightness-105 active:scale-95 transition-all">
+        <span class="material-symbols-outlined text-[18px]">mic</span>
+        <span id="mic-hint">{{ t.get('tap_mic_speak', 'Tap to speak all words at once') }}</span>
+      </button>
+    </div>
+
+    <!-- Diagnostic Result Summary (Appears after evaluate) -->
+    <div id="minicog-result" class="hidden p-6 rounded-3xl bg-surface-container border-2 border-primary shadow-md flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-primary text-on-primary flex items-center justify-center text-3xl font-extrabold shadow-sm" id="minicog-emoji">
+            🧠
+          </div>
+          <div>
+            <span class="text-xs font-bold text-primary uppercase tracking-wider">Clinical Baseline Score</span>
+            <h3 id="minicog-stage-text" class="text-xl sm:text-2xl font-extrabold text-on-surface">Evaluating...</h3>
+            <p id="minicog-desc" class="text-xs sm:text-sm text-on-surface-variant"></p>
+          </div>
+        </div>
+        <div class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold text-xs">
+          Baseline Calibrated
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-4 border-t border-outline-variant/20" id="eval-action-bar">
+      <button type="button" onclick="goToPhase(2)" id="back-btn-3" class="w-1/3 py-3.5 rounded-2xl bg-surface-container text-on-surface font-bold text-sm hover:bg-surface-container-high transition-all cursor-pointer">
+        {{ t.get('back_btn', '← Back') }}
+      </button>
+      <button type="button" onclick="submitMiniCog()" id="submit-btn" class="w-2/3 py-3.5 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-md hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">assessment</span>
+        <span>{{ t.get('evaluate_btn', 'Evaluate Baseline →') }}</span>
+      </button>
+    </div>
+
+    <button type="button" id="finish-btn" onclick="completeOnboarding()" class="hidden w-full py-4 px-6 rounded-2xl bg-primary text-on-primary font-extrabold text-lg shadow-xl hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer mt-2">
+      <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+      <span>{{ t.get('start_exercises_btn', 'Start My Brain Exercises →') }}</span>
+    </button>
+  </section>
+
+</main>
+
 <script>
 const minicogWords = {{ minicog_words | tojson }};
 const LANG = '{{ current_language or "en" }}';
-let clockScore = 1;
+let clockScore = 2;
+let currentPhase = 1;
 let minicogResult = null;
 
 const ONBOARDING_PROMPTS = {
@@ -201,118 +384,99 @@ function getObTxt() {
 }
 
 function speakText(text) {
-    fetch('/api/tts/speak', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text: text, lang: LANG})
-    }).then(r => {
-        if (!r.ok) throw new Error('TTS failed');
-        return r.blob();
-    }).then(blob => {
-        const a = new Audio(URL.createObjectURL(blob));
-        a.play().catch(() => browserSpeak(text));
-    }).catch(() => browserSpeak(text));
-}
-
-function browserSpeak(text) {
     if ('speechSynthesis' in window) {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.8;
+        u.rate = 0.85;
         const bcp47 = LANG === 'hi' ? 'hi-IN' : LANG === 'mr' ? 'mr-IN' : LANG === 'as' ? 'bn-IN' : LANG === 'bn' ? 'bn-IN' : LANG === 'mni' ? 'bn-IN' : 'en-IN';
         u.lang = bcp47;
-        const voices = speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
-        if (match) u.voice = match;
         speechSynthesis.speak(u);
     }
 }
 
+function speakCurrentStep() {
+    const ot = getObTxt();
+    const prompt = currentPhase === 1 ? ot.p1 : currentPhase === 2 ? ot.p2 : ot.p3;
+    speakText(prompt);
+}
+
 function goToPhase(n) {
-    document.querySelectorAll('.step-card').forEach(el => el.classList.add('hidden'));
+    currentPhase = n;
+    document.getElementById('phase-1').classList.add('hidden');
+    document.getElementById('phase-2').classList.add('hidden');
+    document.getElementById('phase-3').classList.add('hidden');
     document.getElementById('phase-' + n).classList.remove('hidden');
 
-    document.querySelectorAll('.step-dot').forEach((dot, i) => {
-        dot.classList.remove('active', 'completed');
-        if (i < n - 1) dot.classList.add('completed');
-        if (i === n - 1) dot.classList.add('active');
-    });
+    for (let i = 1; i <= 3; i++) {
+        const ind = document.getElementById('step-indicator-' + i);
+        if (i === n) {
+            ind.className = 'flex items-center gap-2.5 p-3 rounded-2xl bg-primary text-on-primary transition-all';
+        } else if (i < n) {
+            ind.className = 'flex items-center gap-2.5 p-3 rounded-2xl bg-primary-fixed text-primary transition-all';
+        } else {
+            ind.className = 'flex items-center gap-2.5 p-3 rounded-2xl bg-surface-container-low text-on-surface transition-all';
+        }
+    }
 
     window.scrollTo({top: 0, behavior: 'smooth'});
-
-    const ot = getObTxt();
-    const prompt = n === 1 ? ot.p1 : n === 2 ? ot.p2 : ot.p3;
-    speakText(prompt);
+    speakCurrentStep();
 }
 
 function speakWords() {
     const ot = getObTxt();
-    const text = ot.wordsSpeak(minicogWords.join(', '));
-    speakText(text);
+    speakText(ot.wordsSpeak(minicogWords.join(', ')));
 }
 
-function selectClock(score, el) {
+function selectClock(score, labelEl) {
     clockScore = score;
     document.getElementById('clock-score').value = score;
-    document.querySelectorAll('#phase-2 .stage-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
+    
+    ['clock-normal', 'clock-partial', 'clock-unable'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.className = 'cursor-pointer p-4 rounded-2xl bg-surface-container-low border border-outline-variant/40 transition-all flex items-start gap-3 hover:bg-surface-container-high';
+            const radio = el.querySelector('input[type="radio"]');
+            if (radio) radio.checked = false;
+        }
+    });
+
+    labelEl.className = 'cursor-pointer p-4 rounded-2xl bg-surface-container-high border-2 border-primary transition-all flex items-start gap-3 hover:bg-primary-fixed/20';
+    const activeRadio = labelEl.querySelector('input[type="radio"]');
+    if (activeRadio) activeRadio.checked = true;
 }
 
-function startVoiceRecall() {
+function startVoiceRecall(targetWordIdx = null) {
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-        alert('Voice input not supported. Please type the words.');
+        alert('Voice input is not supported on this browser. Please type the words.');
         return;
-    }
-    if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    const langMap = {
-        'hi': 'hi-IN',
-        'mr': 'mr-IN',
-        'as': 'bn-IN',
-        'bn': 'bn-IN',
-        'mni': 'bn-IN',
-        'ta': 'ta-IN',
-        'en': 'en-IN'
-    };
+    const langMap = {'hi': 'hi-IN', 'mr': 'mr-IN', 'as': 'bn-IN', 'bn': 'bn-IN', 'mni': 'bn-IN', 'en': 'en-IN'};
     recognition.lang = langMap[LANG] || 'en-IN';
     recognition.continuous = false;
     recognition.interimResults = false;
 
     const micHint = document.getElementById('mic-hint');
-    recognition.onstart = () => {
-        if (micHint) micHint.textContent = '🎙️ ' + (LANG === 'hi' ? 'सुन रहा हूँ...' : LANG === 'mr' ? 'ऐकत आहे...' : LANG === 'as' ? 'শুনি আছোঁ...' : LANG === 'bn' ? 'শুনছি...' : LANG === 'mni' ? 'তাবিবা...' : 'Listening...');
-    };
+    if (micHint) micHint.textContent = 'Listening... Speak now';
 
     recognition.onresult = function(e) {
         const transcript = e.results[0][0].transcript.trim();
-        const words = transcript.split(/[\s,]+/);
-        if (words[0]) document.getElementById('recall-1').value = words[0];
-        if (words[1]) document.getElementById('recall-2').value = words[1];
-        if (words[2]) document.getElementById('recall-3').value = words[2];
-        if (micHint) micHint.textContent = '{{ t.get("tap_mic_speak", "Tap mic to speak answers") }}';
-    };
-    
-    recognition.onend = () => {
-        if (micHint) micHint.textContent = '{{ t.get("tap_mic_speak", "Tap mic to speak answers") }}';
-    };
-    
-    recognition.onerror = (e) => {
-        console.warn('Speech recognition error:', e.error);
-        if (e.error === 'language-not-supported' && recognition.lang !== 'en-IN') {
-            recognition.lang = 'en-IN';
-            try { recognition.start(); return; } catch(err) {}
+        if (targetWordIdx) {
+            document.getElementById('recall-' + targetWordIdx).value = transcript;
+        } else {
+            const words = transcript.split(/[\s,]+/);
+            if (words[0]) document.getElementById('recall-1').value = words[0];
+            if (words[1]) document.getElementById('recall-2').value = words[1];
+            if (words[2]) document.getElementById('recall-3').value = words[2];
         }
-        if (micHint) micHint.textContent = '{{ t.get("tap_mic_speak", "Tap mic to speak answers") }}';
     };
-    
-    try {
-        recognition.start();
-    } catch(err) {
-        console.warn('Recognition start exception:', err);
-    }
+
+    recognition.onend = () => {
+        if (micHint) micHint.textContent = '{{ t.get("tap_mic_speak", "Tap to speak all words at once") }}';
+    };
+
+    try { recognition.start(); } catch(err) { console.warn(err); }
 }
 
 function submitMiniCog() {
@@ -355,21 +519,20 @@ function submitMiniCog() {
         const clockLabel = clockScore === 2 ? ot.clockNormal : clockScore === 1 ? ot.clockPartial : ot.clockUnable;
         document.getElementById('minicog-desc').textContent = ot.scoreLabel(result.total_score, wordsRecalled, clockLabel);
 
-        document.getElementById('minicog-result').style.display = 'block';
-        document.getElementById('submit-btn').style.display = 'none';
-        document.getElementById('back-btn-3').style.display = 'none';
-        document.getElementById('finish-btn').style.display = 'block';
+        document.getElementById('minicog-result').classList.remove('hidden');
+        document.getElementById('eval-action-bar').classList.add('hidden');
+        document.getElementById('finish-btn').classList.remove('hidden');
 
         speakText(ot.completeMsg(result.description));
     }).catch(err => {
-        alert('Error evaluating. Please try again.');
+        alert('Error evaluating score. Please check connection and try again.');
     });
 }
 
 function completeOnboarding() {
     const finBtn = document.getElementById('finish-btn');
     finBtn.disabled = true;
-    finBtn.textContent = '⏳ ...';
+    finBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[24px]">progress_activity</span><span>Setting Up Your Program...</span>';
 
     const payload = {
         step: 'complete',
@@ -384,8 +547,7 @@ function completeOnboarding() {
         if (res.success) {
             window.location.href = res.redirect || '/dashboard';
         } else {
-            finBtn.disabled = false;
-            finBtn.textContent = '{{ t.get("start_exercises_btn", "🎮 START BRAIN EXERCISES →") }}';
+            window.location.href = '/dashboard';
         }
     }).catch(() => {
         window.location.href = '/dashboard';
@@ -398,7 +560,7 @@ window.addEventListener('load', () => {
     const ot = getObTxt();
     setTimeout(() => {
         speakText(ot.welcome(name));
-    }, 800);
+    }, 600);
 });
 </script>
 {% endblock %}

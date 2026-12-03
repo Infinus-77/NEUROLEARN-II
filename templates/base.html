@@ -3,125 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="description" content="NeuroLearn 2.0 — AI-Based Cognitive Gaming & Memory Assistance for Elderly Dementia Patients">
-    <meta name="theme-color" content="#10B981">
+    <meta name="description" content="NeuroLearn — AI-Based Cognitive Gaming & Memory Assistance for Elderly Dementia Patients">
+    <meta name="theme-color" content="#005c55">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-    <title>{% block title %}NeuroLearn 2.0{% endblock %}</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>{% block title %}{{ t.get('app_title', 'NeuroLearn') }} — Cognitive Care & Memory Support{% endblock %}</title>
+
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/styles.css">
-    <link rel="manifest" href="/manifest.json">
-    <!-- Phosphor Icons (SVG icon library) -->
-    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Tailwind CSS with Stitch Theme Configuration -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "secondary-fixed": "#ffdcc3",
+                    "tertiary-fixed": "#ffdad7",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#930013",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed-dim": "#ffb77d",
+                    "error-container": "#ffdad6",
+                    "primary-fixed": "#9cf2e8",
+                    "on-secondary-fixed": "#2f1500",
+                    "surface-container-highest": "#d8e3fb",
+                    "on-primary-fixed-variant": "#00504a",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed-variant": "#6e3900",
+                    "surface-container": "#e7eeff",
+                    "on-tertiary-container": "#ffe5e2",
+                    "secondary-container": "#fe932c",
+                    "surface-container-low": "#f0f3ff",
+                    "primary-fixed-dim": "#80d5cb",
+                    "tertiary-fixed-dim": "#ffb3ad",
+                    "outline-variant": "#bdc9c6",
+                    "surface": "#f9f9ff",
+                    "primary": "#005c55",
+                    "on-secondary-container": "#663500",
+                    "on-surface": "#111c2d",
+                    "on-error-container": "#93000a",
+                    "surface-tint": "#006a63",
+                    "inverse-on-surface": "#ecf1ff",
+                    "on-secondary": "#ffffff",
+                    "on-surface-variant": "#3e4947",
+                    "on-primary-fixed": "#00201d",
+                    "surface-dim": "#cfdaf2",
+                    "on-background": "#111c2d",
+                    "on-tertiary-fixed": "#410004",
+                    "outline": "#6e7977",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-bright": "#f9f9ff",
+                    "on-primary": "#ffffff",
+                    "background": "#f9f9ff",
+                    "tertiary-container": "#ca282d",
+                    "surface-variant": "#d8e3fb",
+                    "secondary": "#904d00",
+                    "surface-container-high": "#dee8ff",
+                    "inverse-surface": "#263143",
+                    "inverse-primary": "#80d5cb",
+                    "on-primary-container": "#a3faef",
+                    "primary-container": "#0f766e",
+                    "tertiary": "#a60419"
+                },
+                "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "2xl": "1rem",
+                    "3xl": "1.5rem",
+                    "full": "9999px"
+                },
+                "spacing": {
+                    "gutter-mobile": "1rem",
+                    "space-xl": "3rem",
+                    "space-xs": "0.5rem",
+                    "margin-mobile": "1.25rem",
+                    "space-sm": "0.75rem",
+                    "space-lg": "2rem",
+                    "gutter": "1.5rem",
+                    "margin": "2.5rem",
+                    "space-md": "1.25rem"
+                },
+                "fontFamily": {
+                    "sans": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-xl": ["Plus Jakarta Sans", "sans-serif"],
+                    "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-xl-mobile": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "label-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+                    "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-xl": ["Plus Jakarta Sans", "sans-serif"],
+                    "headline-lg-mobile": ["Plus Jakarta Sans", "sans-serif"]
+                },
+                "fontSize": {
+                    "body-xl": ["20px", { "lineHeight": "32px", "letterSpacing": "0.015em", "fontWeight": "400" }],
+                    "label-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                    "body-md": ["16px", { "lineHeight": "26px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+                    "headline-xl-mobile": ["30px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                    "headline-lg": ["32px", { "lineHeight": "44px", "letterSpacing": "0em", "fontWeight": "700" }],
+                    "label-md": ["16px", { "lineHeight": "22px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                    "headline-md": ["24px", { "lineHeight": "34px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                    "headline-sm": ["20px", { "lineHeight": "30px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                    "label-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                    "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "0.015em", "fontWeight": "400" }],
+                    "headline-xl": ["40px", { "lineHeight": "52px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                    "headline-lg-mobile": ["26px", { "lineHeight": "36px", "letterSpacing": "0em", "fontWeight": "700" }]
+                }
+            }
+        }
+    }
+    </script>
+    <!-- Global Core Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.2">
     {% block head %}{% endblock %}
 </head>
-<body>
-    <!-- Top Navigation -->
-    <nav class="top-nav">
-        <div class="nav-inner">
-            <a href="/" class="nav-brand">
-                <span class="nav-logo">🧠</span>
-                <span class="nav-title">NeuroLearn</span>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+    <!-- Global Top Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/20">
+        <div class="h-20 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 lg:gap-4">
+            <!-- Brand Logo & App Name -->
+            <a href="/" class="flex items-center gap-2.5 sm:gap-3 shrink-0 text-decoration-none group">
+                <img src="/static/favicon.svg" alt="NeuroLearn Logo" class="h-10 w-10 sm:h-11 sm:w-11 object-contain rounded-xl shadow-sm group-hover:scale-105 transition-transform">
+                <div class="flex flex-col justify-center">
+                    <span class="font-headline-sm text-xl sm:text-2xl text-primary font-black tracking-tight leading-tight">NeuroLearn</span>
+                    <span class="font-label-sm text-[11px] sm:text-xs text-on-surface-variant font-semibold leading-none mt-0.5 hidden xl:block">Cognitive Care &amp; Memory Support</span>
+                </div>
             </a>
-            
-            <div class="nav-actions">
-                <!-- Language Selector — Always available on all pages -->
-                <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Select Language">
-                    <option value="en" {% if current_language=='en' %}selected{% endif %}>EN — English</option>
-                    <option value="hi" {% if current_language=='hi' %}selected{% endif %}>हिंदी</option>
-                    <option value="mr" {% if current_language=='mr' %}selected{% endif %}>मराठी</option>
-                    <option value="as" {% if current_language=='as' %}selected{% endif %}>অসমীয়া</option>
-                    <option value="bn" {% if current_language=='bn' %}selected{% endif %}>বাংলা</option>
-                    <option value="mni" {% if current_language=='mni' %}selected{% endif %}>মৈতৈ</option>
-                </select>
-                
-                <!-- Read Aloud Button — Always available -->
-                <button class="btn-icon" onclick="readPageAloud()" title="{{ t['read_aloud'] }}" aria-label="{{ t['read_aloud'] }}">
-                    <i class="fas fa-volume-up"></i>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-1.5 xl:gap-2">
+                <a href="/" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_home', 'Home') }}
+                </a>
+
+                {% if not session.get('user_id') %}
+                <a href="/login-pin" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/login-pin' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('pin_login_short', 'Patient PIN') }}
+                </a>
+                <a href="/onboarding" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/onboarding' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('memory_check_title', 'Memory Check') }}
+                </a>
+
+                {% elif session.get('role') == 'patient' %}
+                <a href="/dashboard" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/dashboard' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('todays_exercises', 'Daily Exercises') }}
+                </a>
+                <a href="/companion" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/companion' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_companion', 'AI Companion') }}
+                </a>
+                <a href="/report" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/report' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_report', 'Cognitive Report') }}
+                </a>
+
+                {% elif session.get('role') == 'caregiver' %}
+                <a href="/caregiver-dashboard" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/caregiver-dashboard' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('cg_dashboard', 'Caregiver Dashboard') }}
+                </a>
+                <a href="/report" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/report' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_report', 'Cognitive Report') }}
+                </a>
+                <a href="/companion" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/companion' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_companion', 'AI Companion') }}
+                </a>
+
+                {% elif session.get('role') == 'doctor' %}
+                <a href="/doctor-dashboard" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/doctor-dashboard' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('im_doctor', 'Doctor Portal') }}
+                </a>
+                <a href="/report" class="whitespace-nowrap inline-flex items-center justify-center h-11 px-3.5 xl:px-4 rounded-xl text-sm xl:text-base font-bold transition-all {% if request.path == '/report' %}bg-primary text-on-primary shadow-sm{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+                    {{ t.get('nav_report', 'Cognitive Report') }}
+                </a>
+                {% endif %}
+            </nav>
+
+            <!-- Actions: Language, Read Aloud, Profile/Logout -->
+            <div class="flex items-center gap-2 sm:gap-2.5 xl:gap-3 shrink-0">
+                <!-- Language Selector -->
+                <div class="relative flex items-center h-11 bg-surface-container-lowest rounded-xl px-2.5 sm:px-3 shadow-sm border border-outline-variant/30 shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[20px] sm:text-[22px] shrink-0">translate</span>
+                    <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Select Language" class="bg-transparent text-sm sm:text-base text-on-surface pl-1.5 sm:pl-2 pr-5 sm:pr-6 outline-none cursor-pointer appearance-none font-bold leading-normal">
+                        <option value="en" {% if current_language=='en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if current_language=='hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+                        <option value="mr" {% if current_language=='mr' %}selected{% endif %}>मराठी (Marathi)</option>
+                        <option value="as" {% if current_language=='as' %}selected{% endif %}>অসমীয়া (Assamese)</option>
+                        <option value="bn" {% if current_language=='bn' %}selected{% endif %}>বাংলা (Bengali)</option>
+                        <option value="mni" {% if current_language=='mni' %}selected{% endif %}>মৈতৈ (Manipuri)</option>
+                    </select>
+                    <span class="material-symbols-outlined text-on-surface-variant text-[18px] sm:text-[20px] pointer-events-none absolute right-2 sm:right-2.5">expand_more</span>
+                </div>
+
+                <!-- Read Aloud TTS Button -->
+                <button type="button" onclick="readPageAloud()" aria-label="{{ t.get('read_aloud', 'Read Aloud') }}" class="flex items-center gap-1.5 xl:gap-2 h-11 px-3 xl:px-4 bg-secondary-fixed text-on-secondary-fixed rounded-xl text-sm xl:text-base font-bold hover:bg-secondary-fixed-dim transition-colors shadow-sm cursor-pointer active:scale-95 whitespace-nowrap shrink-0">
+                    <span class="material-symbols-outlined text-[20px] xl:text-[22px]">volume_up</span>
+                    <span class="hidden xl:inline">{{ t.get('read_aloud', 'Read Aloud') }}</span>
                 </button>
-                
+
+                <!-- Auth State -->
                 {% if session.get('user_id') %}
-                    {% if session.get('role') in ('caregiver', 'doctor') %}
-                        <a href="/caregiver-dashboard" class="btn-icon" title="{{ t['cg_dashboard'] }}"><i class="fas fa-chart-line"></i></a>
-                    {% else %}
-                        <a href="/dashboard" class="btn-icon" title="{{ t['nav_home'] }}"><i class="fas fa-home"></i></a>
-                    {% endif %}
-                    <a href="/logout" class="btn-icon" title="{{ t['nav_logout'] }}"><i class="fas fa-sign-out-alt"></i></a>
+                <div class="flex items-center gap-2.5 sm:gap-3 pl-2 sm:pl-3 border-l border-outline-variant/30 h-11 shrink-0">
+                    <div class="hidden sm:flex flex-col justify-center text-right leading-tight">
+                        <span class="text-sm sm:text-base text-on-surface font-bold truncate max-w-[130px]">{{ session.get('user_name', 'User') }}</span>
+                        <span class="text-[10px] sm:text-xs text-primary uppercase font-black tracking-wider">{{ session.get('role', 'patient') }}</span>
+                    </div>
+                    <a href="/logout" title="{{ t.get('nav_logout', 'Logout') }}" class="w-10 sm:w-11 h-10 sm:h-11 rounded-xl bg-surface-container hover:bg-error-container hover:text-on-error-container text-on-surface flex items-center justify-center transition-colors shadow-sm shrink-0">
+                        <span class="material-symbols-outlined text-[20px] sm:text-[22px]">logout</span>
+                    </a>
+                </div>
                 {% else %}
-                    <a href="/login" class="btn-nav">{{ t['nav_login'] }}</a>
+                <a href="/login" class="h-11 px-4 sm:px-5 bg-primary text-on-primary rounded-xl text-sm sm:text-base font-bold flex items-center justify-center hover:bg-primary-container transition-colors shadow-sm whitespace-nowrap shrink-0">
+                    {{ t.get('nav_login', 'Login') }}
+                </a>
                 {% endif %}
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
+    <!-- Main Content Shell -->
+    <main class="w-full pt-20 bg-background flex-1 relative main-content">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- SOS Floating Button (visible for patients) -->
-    {% if session.get('user_id') and session.get('role', 'patient') == 'patient' %}
-    <button class="sos-float" id="sos-btn" onclick="triggerSOS()" aria-label="Emergency SOS">
-        <span class="sos-icon">🆘</span>
-        <span class="sos-text">{{ t['sos_button'] }}</span>
-    </button>
+    <!-- Persistent Floating Emergency SOS System (Always accessible for patients) -->
+    {% if not session.get('user_id') or session.get('role', 'patient') == 'patient' %}
+    <aside aria-label="Emergency SOS System" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+        <!-- SOS Confirmation Modal Popup -->
+        <div id="sos-modal" class="hidden max-w-sm w-84 bg-surface-container-lowest p-5 rounded-2xl shadow-[0_12px_32px_-4px_rgba(166,4,25,0.25)] border-2 border-tertiary-fixed mb-2 animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+                <div class="flex items-center gap-2 text-tertiary">
+                    <span class="material-symbols-outlined text-[26px]">e911_emergency</span>
+                    <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Emergency SOS</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded font-label-sm text-[11px] bg-tertiary-fixed text-on-tertiary-fixed font-bold tracking-wider">ACTIVE</span>
+            </div>
+            <p id="sos-status-msg" class="font-body-md text-label-sm text-on-surface-variant mt-3 leading-relaxed">
+                Contacting your family caregiver and sharing your current live location...
+            </p>
+            <div class="mt-3 space-y-2 bg-surface-container-low p-3 rounded-xl text-[13px] font-label-sm text-on-surface">
+                <div class="flex items-center gap-2" id="sos-email">
+                    <i class="fas fa-spinner fa-spin text-primary"></i>
+                    <span>Sending email notification...</span>
+                </div>
+                <div class="flex items-center gap-2" id="sos-location">
+                    <i class="fas fa-spinner fa-spin text-primary"></i>
+                    <span>Transmitting live GPS coordinates...</span>
+                </div>
+            </div>
+            <p class="font-body-md text-label-sm text-primary font-semibold mt-3 text-center">
+                Take a deep breath. Help is on the way. 💚
+            </p>
+            <button type="button" onclick="closeSOS()" class="w-full mt-3 h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors">
+                I'm OK Now
+            </button>
+        </div>
+
+        <!-- Floating SOS Trigger Button -->
+        <button type="button" id="sos-btn" onclick="triggerSOS()" aria-label="Trigger Emergency SOS Alert" class="relative group flex items-center justify-center gap-2.5 h-16 px-6 bg-tertiary text-on-tertiary rounded-full shadow-[0_8px_24px_-4px_rgba(166,4,25,0.45)] hover:bg-tertiary-container transition-all active:scale-95 cursor-pointer">
+            <span class="absolute -inset-1 rounded-full bg-tertiary/25 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-[28px]">e911_emergency</span>
+            <span class="font-label-lg text-label-lg tracking-wide font-bold">{{ t.get('sos_button', 'SOS Emergency') }}</span>
+        </button>
+    </aside>
     {% endif %}
 
-    <!-- SOS Modal -->
-    <div class="modal-overlay" id="sos-modal" style="display:none;">
-        <div class="modal-card sos-modal-card">
-            <div class="sos-modal-header">
-                <span style="font-size:48px;">🆘</span>
-                <h2>Emergency Alert Sent!</h2>
-            </div>
-            <div class="sos-modal-body">
-                <p id="sos-status-msg">Contacting your caregiver...</p>
-                <div class="sos-checklist" id="sos-checklist">
-                    <div class="sos-check-item" id="sos-email"><i class="fas fa-spinner fa-spin"></i> Sending email...</div>
-                    <div class="sos-check-item" id="sos-location"><i class="fas fa-spinner fa-spin"></i> Sharing location...</div>
-                </div>
-                <p class="sos-calm">Take a deep breath. Help is on the way. 💚</p>
-            </div>
-            <button class="btn-primary btn-big" onclick="closeSOS()">I'm OK Now</button>
-        </div>
-    </div>
-
-    <!-- Bottom Nav (for patients on mobile) -->
+    <!-- Patient Mobile Bottom Navigation (Visible on mobile for patient users) -->
     {% if session.get('user_id') and session.get('role', 'patient') == 'patient' %}
-    <nav class="bottom-nav">
-        <a href="/dashboard" class="bottom-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
-            <i class="fas fa-home"></i>
-            <span>{{ t['nav_home'] }}</span>
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-outline-variant/20 flex items-center justify-around h-16 px-4">
+        <a href="/dashboard" class="flex flex-col items-center justify-center gap-1 font-label-sm text-[12px] {% if request.path == '/dashboard' %}text-primary font-bold{% else %}text-on-surface-variant{% endif %}">
+            <span class="material-symbols-outlined text-[24px]">mindfulness</span>
+            <span>{{ t.get('nav_home', 'Exercises') }}</span>
         </a>
-        <a href="/companion" class="bottom-nav-item {% if request.endpoint == 'companion' %}active{% endif %}">
-            <i class="fas fa-comments"></i>
-            <span>{{ t['nav_companion'] }}</span>
+        <a href="/companion" class="flex flex-col items-center justify-center gap-1 font-label-sm text-[12px] {% if request.path == '/companion' %}text-primary font-bold{% else %}text-on-surface-variant{% endif %}">
+            <span class="material-symbols-outlined text-[24px]">forum</span>
+            <span>{{ t.get('nav_companion', 'Companion') }}</span>
         </a>
-        <a href="/report" class="bottom-nav-item {% if request.endpoint == 'cognitive_report' %}active{% endif %}">
-            <i class="fas fa-chart-bar"></i>
-            <span>{{ t['nav_report'] }}</span>
+        <a href="/report" class="flex flex-col items-center justify-center gap-1 font-label-sm text-[12px] {% if request.path == '/report' %}text-primary font-bold{% else %}text-on-surface-variant{% endif %}">
+            <span class="material-symbols-outlined text-[24px]">clinical_notes</span>
+            <span>{{ t.get('nav_report', 'Report') }}</span>
         </a>
     </nav>
     {% endif %}
 
+    <!-- Global Scripts -->
     <script src="/static/js/main.js"></script>
-    <!-- Inject patient language for TTS -- available to ALL scripts on page -->
     <script>
-    // Patient language from Flask session (set by caregiver during patient setup or selector)
-    const PATIENT_LANG = "{{ current_language }}";
+    const PATIENT_LANG = "{{ current_language or 'en' }}";
     const PATIENT_LANG_BCP47 = {
         'hi': 'hi-IN', 'mr': 'mr-IN', 'as': 'bn-IN',
         'bn': 'bn-IN', 'mni': 'bn-IN', 'ta': 'ta-IN', 'en': 'en-IN'
     }[PATIENT_LANG] || 'en-IN';
 
-    /**
-     * speakText — global TTS function used on ALL pages.
-     * Uses active language so voice is always in the correct regional language.
-     * Falls back to browser speechSynthesis if backend TTS stream fails.
-     */
     function speakText(text, lang) {
         if (!text) return;
         const useLang = lang || PATIENT_LANG || document.getElementById('lang-select')?.value || 'en';
@@ -130,7 +313,6 @@
             'bn': 'bn-IN', 'mni': 'bn-IN', 'ta': 'ta-IN', 'en': 'en-IN'
         }[useLang] || 'en-IN';
 
-        // Try backend TTS first (Edge-TTS / Google Translate TTS stream)
         fetch('/api/tts/speak', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
@@ -149,67 +331,17 @@
 
     function browserTTSFallback(text, bcp47) {
         if ('speechSynthesis' in window) {
-            speechSynthesis.cancel();
+            window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = bcp47;
             u.rate = 0.85;
-            const voices = speechSynthesis.getVoices();
-            const match = voices.find(v => v.lang && (v.lang === bcp47 || v.lang.startsWith(bcp47.split('-')[0])));
+            const voices = window.speechSynthesis.getVoices();
+            const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
             if (match) u.voice = match;
-            speechSynthesis.speak(u);
+            window.speechSynthesis.speak(u);
         }
     }
     </script>
-    {% if session.get('user_id') and session.get('role', 'patient') == 'patient' %}
-    <script>
-    // --- Continuous Real-Time Patient Location Tracking ---
-    (function() {
-        if (!('geolocation' in navigator)) return;
-
-        let lastLat = null;
-        let lastLng = null;
-
-        function streamLocation(pos) {
-            if (!pos || !pos.coords) return;
-            const lat = pos.coords.latitude;
-            const lng = pos.coords.longitude;
-
-            // Avoid duplicate pings if identical and sent less than 5s ago
-            lastLat = lat;
-            lastLng = lng;
-
-            fetch('/api/share-location', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ latitude: lat, longitude: lng })
-            }).catch(e => console.debug('Location ping skipped:', e));
-        }
-
-        // 1. Immediate GPS sync
-        navigator.geolocation.getCurrentPosition(streamLocation, null, {
-            enableHighAccuracy: true,
-            maximumAge: 2000,
-            timeout: 8000
-        });
-
-        // 2. Continuous watchPosition (triggers instantaneously on movement)
-        navigator.geolocation.watchPosition(streamLocation, null, {
-            enableHighAccuracy: true,
-            maximumAge: 2000,
-            timeout: 12000
-        });
-
-        // 3. Heartbeat sync every 6 seconds to keep server & database timestamp fresh
-        setInterval(() => {
-            navigator.geolocation.getCurrentPosition(streamLocation, null, {
-                enableHighAccuracy: true,
-                maximumAge: 2000,
-                timeout: 5000
-            });
-        }, 6000);
-    })();
-    </script>
-    {% endif %}
     {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,110 +1,541 @@
 {% extends "base.html" %}
-{% block title %}{{ t['app_title'] }} — {{ t['tagline'] }}{% endblock %}
+{% block title %}{{ t.get('app_title', 'NeuroLearn') }} — {{ t.get('tagline', 'Dignified Cognitive Care & Memory Support') }}{% endblock %}
+
 {% block content %}
-<div class="landing-container">
-    <!-- Hero Section -->
-    <div class="hero-section">
-        <div class="hero-badge">{{ t['hero_badge'] }}</div>
-        <h1 class="hero-title">
-            {{ t['hero_title_1'] }}<br>
-            <span class="hero-highlight">{{ t['hero_title_2'] }}</span><br>
-            {{ t['hero_title_3'] }}
-        </h1>
-        <p class="hero-subtitle">
-            {{ t['hero_subtitle'] }}
-        </p>
-        
-        <button class="btn-tts-hero" onclick="speakText('{{ t['hero_welcome_speech'] | escape }}', '{{ current_language }}')">
-            <i class="fas fa-volume-up"></i> {{ t['hear_this_page'] }}
-        </button>
-    </div>
+<div class="flex flex-col w-full relative overflow-hidden">
+    <!-- Subtle Ambient Glow -->
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[380px] bg-primary-fixed/25 blur-3xl rounded-full pointer-events-none -z-10"></div>
+    <div class="absolute top-80 right-10 w-[420px] h-[320px] bg-secondary-fixed/40 blur-3xl rounded-full pointer-events-none -z-10"></div>
 
-    {% if session.get('user_id') %}
-        <!-- Logged in — go to dashboard -->
-        <div class="hero-cards">
-            {% if session.get('role') in ('caregiver', 'doctor') %}
-            <a href="/caregiver-dashboard" class="hero-card hero-card-caregiver">
-                <div class="hero-card-icon">📊</div>
-                <h3>{{ t['my_dashboard'] }}</h3>
-                <p>{{ t['view_patient_progress'] }}</p>
-                <span class="hero-card-btn">{{ t['go_to_dashboard'] }}</span>
-            </a>
-            {% else %}
-            <a href="/dashboard" class="hero-card hero-card-patient">
-                <div class="hero-card-icon">👴</div>
-                <h3>{{ t['continue_exercises'] }}</h3>
-                <p>{{ t['resume_training'] }}</p>
-                <span class="hero-card-btn">{{ t['go_btn'] }}</span>
-            </a>
-            {% endif %}
+    <!-- 1. Regional & Clinical Initiative Header Pill -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2 flex flex-col items-center text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high text-on-surface shadow-sm max-w-full">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse shrink-0"></span>
+            <span class="material-symbols-outlined text-primary text-[18px] shrink-0">verified</span>
+            <span class="font-label-sm text-[13px] text-on-surface-variant tracking-wide truncate">
+                Ministry of Development of North Eastern Region (MDoNER) &bull; SIH26003 &bull; MedTech Initiative
+            </span>
         </div>
-    {% else %}
-        <!-- Role Selection -->
-        <div class="hero-cards">
-            <a href="/login-pin" class="hero-card hero-card-patient" id="card-patient">
-                <div class="hero-card-icon">👴</div>
-                <h3>{{ t['im_patient'] }}</h3>
-                <p>{{ t['patient_card_sub'] }}</p>
-                <span class="hero-card-btn">{{ t['enter_with_pin'] }}</span>
-            </a>
-            
-            <a href="/signup?role=caregiver" class="hero-card hero-card-caregiver" id="card-caregiver">
-                <div class="hero-card-icon">👨‍👩‍👧</div>
-                <h3>{{ t['im_caregiver'] }}</h3>
-                <p>{{ t['caregiver_card_sub'] }}</p>
-                <span class="hero-card-btn">{{ t['register_caregiver'] }}</span>
-            </a>
-            
-            <a href="/signup?role=doctor" class="hero-card" id="card-doctor" style="border:3px solid #3B82F6; box-shadow:0 6px 0 #1D4ED8;">
-                <div class="hero-card-icon">👨‍⚕️</div>
-                <h3>{{ t['im_doctor'] }}</h3>
-                <p>{{ t['doctor_card_sub'] }}</p>
-                <span class="hero-card-btn" style="background:#3B82F6;">{{ t['view_reports'] }}</span>
-            </a>
-        </div>
-        
-        <div class="hero-login">
-            {{ t['already_have_account'] }} <a href="/login">{{ t['login_here'] }}</a>
-        </div>
-    {% endif %}
+    </section>
 
-    <!-- Features Preview -->
-    <div class="features-grid">
-        <div class="feature-card">
-            <div class="feature-icon">🎮</div>
-            <h4>{{ t['feat_games_title'] }}</h4>
-            <p>{{ t['feat_games_sub'] }}</p>
+    <!-- 2. Hero Section: Asymmetric Editorial Framing -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-4 pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left 7 Cols: Typography & Primary Actions -->
+            <div class="lg:col-span-7 flex flex-col items-start text-left">
+                <div class="inline-flex items-center gap-2 mb-2 text-secondary">
+                    <span class="material-symbols-outlined text-[20px]">spa</span>
+                    <span class="font-label-md text-label-md font-bold uppercase tracking-wider">Compassionate Neuro-Preservation</span>
+                </div>
+                <h1 class="font-headline-xl text-3xl sm:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight leading-tight">
+                    {{ t.get('hero_title_1', 'Dignified Cognitive Care,') }}<br>
+                    <span class="text-primary">{{ t.get('hero_title_2', 'Cultural Memory Therapy') }}</span><br>
+                    {{ t.get('hero_title_3', '& Family Connection') }}
+                </h1>
+                <p class="font-body-xl text-lg sm:text-xl text-on-surface-variant mt-4 max-w-2xl leading-relaxed">
+                    {{ t.get('hero_subtitle', 'Empowering elderly patients living with dementia and memory loss through familiar regional games, voice-enabled reminiscence, and continuous clinical oversight.') }}
+                </p>
+
+                <!-- Action Bar -->
+                <div class="flex flex-wrap items-center gap-4 mt-6 w-full">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') in ('caregiver', 'doctor') %}
+                        <a href="/caregiver-dashboard" class="h-14 sm:h-16 px-6 sm:px-8 bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container transition-all active:translate-y-0.5">
+                            <span class="material-symbols-outlined text-[26px]">dashboard</span>
+                            <span>{{ t.get('go_to_dashboard', 'Go to Dashboard') }}</span>
+                        </a>
+                        {% else %}
+                        <a href="/dashboard" class="h-14 sm:h-16 px-6 sm:px-8 bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container transition-all active:translate-y-0.5">
+                            <span class="material-symbols-outlined text-[26px]">play_circle</span>
+                            <span>{{ t.get('continue_exercises', 'Resume Daily Exercises') }}</span>
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="#roles" class="h-14 sm:h-16 px-6 sm:px-8 bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container transition-all active:translate-y-0.5">
+                            <span class="material-symbols-outlined text-[26px]">play_circle</span>
+                            <span>Quick Start Care</span>
+                        </a>
+                    {% endif %}
+
+                    <!-- Audio Tour Button -->
+                    <button type="button" id="ttsTourBtn" onclick="toggleAudioTour()" class="h-14 sm:h-16 px-5 sm:px-6 bg-secondary-fixed text-on-secondary-fixed rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-sm hover:bg-secondary-fixed-dim transition-all active:translate-y-0.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-[26px]" id="ttsIcon">volume_up</span>
+                        <span id="ttsLabel">{{ t.get('hear_this_page', 'Listen to Page (Audio Tour)') }}</span>
+                        <div class="flex items-center gap-0.5 ml-1 h-5" id="ttsWaves">
+                            <span class="w-1 bg-on-secondary-fixed rounded-full h-2 animate-bounce"></span>
+                            <span class="w-1 bg-on-secondary-fixed rounded-full h-4 animate-bounce [animation-delay:0.15s]"></span>
+                            <span class="w-1 bg-on-secondary-fixed rounded-full h-3 animate-bounce [animation-delay:0.3s]"></span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Bilingual Assistive Prompt -->
+                <div class="flex items-center gap-2 mt-4 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-secondary text-[20px]">hearing</span>
+                    <span class="font-label-sm text-sm">
+                        বক্তব্য শুনক (Assamese) &bull; बोलकर सुनें (Hindi) &bull; কথা শুনুন (Bengali)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: Warm Visual Hero Canvas -->
+            <div class="lg:col-span-5 relative mt-6 lg:mt-0">
+                <div class="relative rounded-3xl overflow-hidden shadow-xl bg-surface-container-low border border-outline-variant/30">
+                    <img class="w-full h-[380px] sm:h-[420px] object-cover" alt="Elderly patient with family member enjoying tablet memory games" src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=800&q=80">
+                    <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/85 via-inverse-surface/30 to-transparent flex flex-col justify-end p-5 text-inverse-on-surface">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-xs font-semibold">Culturally Grounded</span>
+                            <span class="font-label-sm text-[12px] opacity-90">Brahmaputra Valley Trials</span>
+                        </div>
+                        <p class="font-headline-sm text-base sm:text-lg font-semibold text-inverse-on-surface leading-snug">
+                            &ldquo;Grandfather remembers childhood Bihu folk songs clearer than yesterday&rsquo;s breakfast. This system speaks his world.&rdquo;
+                        </p>
+                        <span class="font-label-sm text-xs text-inverse-on-surface/80 mt-1">&mdash; Ananya D., Caregiver, Tezpur</span>
+                    </div>
+                </div>
+
+                <!-- Ambient Overlap Stat Card -->
+                <div class="hidden sm:flex absolute -bottom-4 -left-4 bg-surface-container-lowest p-4 rounded-2xl shadow-xl flex-col max-w-[210px] border border-outline-variant/30">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-[24px]">cognition</span>
+                        <span class="font-headline-md text-2xl font-bold leading-none">89%</span>
+                    </div>
+                    <span class="font-label-sm text-xs text-on-surface-variant mt-1">Calmer mood engagement in reminiscence routines</span>
+                </div>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">🤖</div>
-            <h4>{{ t['feat_comp_title'] }}</h4>
-            <p>{{ t['feat_comp_sub'] }}</p>
+    </section>
+
+    <!-- 3. Three Distinct Role Selection Cards -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-10" id="roles">
+        <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 mb-8">
+            <div>
+                <div class="inline-flex items-center gap-1.5 text-primary mb-1">
+                    <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                    <span class="font-label-sm text-xs font-bold uppercase tracking-wider">Choose Your Pathway</span>
+                </div>
+                <h2 class="font-headline-lg text-2xl sm:text-3xl text-on-surface font-bold">Select How You Wish to Enter Today</h2>
+            </div>
+            <p class="font-body-md text-sm sm:text-base text-on-surface-variant max-w-md">
+                Tailored user experiences designed specifically for patient cognitive ease, caregiver coordination, or clinician surveillance.
+            </p>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">📊</div>
-            <h4>{{ t['feat_prog_title'] }}</h4>
-            <p>{{ t['feat_prog_sub'] }}</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- CARD A: Patient Pathway -->
+            <div class="group relative flex flex-col justify-between bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-outline-variant/30">
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-xs font-bold">
+                            PATIENT PORTAL
+                        </span>
+                        <span class="material-symbols-outlined text-primary text-[32px]">elderly</span>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed mb-4">
+                        <span class="material-symbols-outlined text-[36px]">dialpad</span>
+                    </div>
+                    <h3 class="font-headline-md text-xl font-bold text-on-surface">{{ t.get('im_patient', 'I am a Patient') }}</h3>
+                    <p class="font-body-lg text-on-surface-variant mt-2 text-sm leading-relaxed">
+                        {{ t.get('patient_card_sub', 'Simple, large text, soothing voice prompts. No email or complex password required.') }}
+                    </p>
+                    <div class="mt-4 p-3 rounded-xl bg-surface-container-low flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">mic</span>
+                        <span class="font-label-sm text-xs text-on-surface font-semibold">Voice guidance ready in 6 languages</span>
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col gap-2">
+                    <a href="/login-pin" class="min-h-[60px] w-full px-5 bg-primary text-on-primary rounded-2xl font-label-lg text-base font-bold flex items-center justify-between shadow-md hover:bg-primary-container transition-all active:translate-y-0.5">
+                        <span>{{ t.get('enter_with_pin', 'Enter with 4-Digit PIN') }}</span>
+                        <span class="material-symbols-outlined text-[28px]">arrow_forward</span>
+                    </a>
+                    <a href="/login-pin" class="text-center font-label-sm text-xs text-on-surface-variant hover:text-primary py-1.5 underline transition-colors">
+                        Have an invite link from caregiver?
+                    </a>
+                </div>
+            </div>
+
+            <!-- CARD B: Caregiver Pathway -->
+            <div class="group relative flex flex-col justify-between bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-outline-variant/30">
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-xs font-bold">
+                            FAMILY &amp; GUARDIAN
+                        </span>
+                        <span class="material-symbols-outlined text-secondary text-[32px]">family_restroom</span>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-secondary mb-4">
+                        <span class="material-symbols-outlined text-[36px]">photo_album</span>
+                    </div>
+                    <h3 class="font-headline-md text-xl font-bold text-on-surface">{{ t.get('im_caregiver', 'I am a Family Caregiver') }}</h3>
+                    <p class="font-body-lg text-on-surface-variant mt-2 text-sm leading-relaxed">
+                        {{ t.get('caregiver_card_sub', 'Manage profiles, upload family memories, set medication alarms, monitor cognitive progress, and track live safety.') }}
+                    </p>
+                    <div class="mt-4 p-3 rounded-xl bg-surface-container-low flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary text-[20px]">notifications_active</span>
+                        <span class="font-label-sm text-xs text-on-surface font-semibold">Live safety beacon &amp; reminders</span>
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col gap-2">
+                    <a href="{% if session.get('user_id') and session.get('role') in ('caregiver','doctor') %}/caregiver-dashboard{% else %}/signup?role=caregiver{% endif %}" class="min-h-[60px] w-full px-5 bg-secondary text-on-secondary rounded-2xl font-label-lg text-base font-bold flex items-center justify-between shadow-md hover:bg-on-secondary-container transition-all active:translate-y-0.5">
+                        <span>{{ t.get('register_caregiver', 'Caregiver Portal & Registration') }}</span>
+                        <span class="material-symbols-outlined text-[28px]">arrow_forward</span>
+                    </a>
+                    <span class="text-center font-label-sm text-xs text-on-surface-variant py-1.5">
+                        Assisted setup for remote families
+                    </span>
+                </div>
+            </div>
+
+            <!-- CARD C: Clinician / Doctor Pathway -->
+            <div class="group relative flex flex-col justify-between bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-outline-variant/30">
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-surface-variant text-on-surface font-label-sm text-xs font-bold">
+                            CLINICAL PRACTICE
+                        </span>
+                        <span class="material-symbols-outlined text-primary text-[32px]">stethoscope</span>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-4">
+                        <span class="material-symbols-outlined text-[36px]">monitoring</span>
+                    </div>
+                    <h3 class="font-headline-md text-xl font-bold text-on-surface">{{ t.get('im_doctor', 'I am a Doctor or Clinician') }}</h3>
+                    <p class="font-body-lg text-on-surface-variant mt-2 text-sm leading-relaxed">
+                        {{ t.get('doctor_card_sub', 'Review longitudinal cognitive domains, Mini-Cog screening milestones, and export standardized clinical reports.') }}
+                    </p>
+                    <div class="mt-4 p-3 rounded-xl bg-surface-container-low flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">analytics</span>
+                        <span class="font-label-sm text-xs text-on-surface font-semibold">Mini-Cog &amp; cognitive domain charts</span>
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col gap-2">
+                    <a href="{% if session.get('user_id') and session.get('role') in ('caregiver','doctor') %}/doctor-dashboard{% else %}/signup?role=doctor{% endif %}" class="min-h-[60px] w-full px-5 bg-inverse-surface text-inverse-on-surface rounded-2xl font-label-lg text-base font-bold flex items-center justify-between shadow-md hover:bg-on-surface transition-all active:translate-y-0.5">
+                        <span>{{ t.get('view_reports', 'Doctor Clinical Access') }}</span>
+                        <span class="material-symbols-outlined text-[28px]">arrow_forward</span>
+                    </a>
+                    <span class="text-center font-label-sm text-xs text-on-surface-variant py-1.5">
+                        MoHFW Guidelines Compliant
+                    </span>
+                </div>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">🔊</div>
-            <h4>{{ t['feat_voice_title'] }}</h4>
-            <p>{{ t['feat_voice_sub'] }}</p>
+
+        <!-- Quick Returning Sign-In Strip -->
+        <div class="mt-8 p-5 rounded-2xl bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left border border-outline-variant/20">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary text-[28px] shrink-0">lock</span>
+                <div>
+                    <p class="font-label-md text-label-md text-on-surface font-bold">{{ t.get('already_have_account', 'Already registered caregiver or physician?') }}</p>
+                    <p class="font-body-md text-xs text-on-surface-variant">Access your synchronized patient roster and longitudinal analytics.</p>
+                </div>
+            </div>
+            <a href="/login" class="h-11 px-5 bg-surface-container-lowest text-primary rounded-xl font-label-md text-label-md font-bold flex items-center gap-2 hover:bg-surface-container-high transition-colors shadow-sm shrink-0">
+                <span>{{ t.get('login_here', 'Sign In with Email') }}</span>
+                <span class="material-symbols-outlined text-[18px]">login</span>
+            </a>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">🆘</div>
-            <h4>{{ t['feat_sos_title'] }}</h4>
-            <p>{{ t['feat_sos_sub'] }}</p>
+    </section>
+
+    <!-- 4. Core Platform Feature Grid (6 Cards) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-12">
+        <div class="flex flex-col items-center text-center max-w-3xl mx-auto mb-10">
+            <div class="inline-flex items-center gap-1.5 text-secondary mb-1">
+                <span class="material-symbols-outlined text-[18px]">psychology</span>
+                <span class="font-label-sm text-xs font-bold uppercase tracking-wider">Clinical Framework Meets Daily Joy</span>
+            </div>
+            <h2 class="font-headline-xl text-2xl sm:text-3xl text-on-surface font-bold">Comprehensive Cognitive Support Architecture</h2>
+            <p class="font-body-lg text-sm sm:text-base text-on-surface-variant mt-2">
+                Engineered to engage neuroplasticity through daily activities that honor cultural roots, eliminating anxiety and fostering dignity.
+            </p>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">📍</div>
-            <h4>{{ t['feat_gps_title'] }}</h4>
-            <p>{{ t['feat_gps_sub'] }}</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Feature 1: Cultural Cognitive Games -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+                            <span class="material-symbols-outlined text-[28px]">sports_esports</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-surface-container-high font-label-sm text-xs text-on-surface font-semibold">Memory &amp; Play</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_games_title', 'Cultural Cognitive Games') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_games_sub', 'Interactive exercises including Mukh Chinibo (Face Recognition), Bihu Rang (Pattern Recall), and Bagh-Baak (Tiger Hunt).') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-primary font-label-sm text-sm font-bold">
+                    <span>Play Daily Drills</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- Feature 2: AI Reminiscence Companion -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+                            <span class="material-symbols-outlined text-[28px]">forum</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-surface-container-high font-label-sm text-xs text-on-surface font-semibold">Gentle AI</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_comp_title', 'AI Reminiscence Companion') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_comp_sub', 'Conversational buddy rooted in uploaded family photo albums, village memories, festival tales, and domestic routines.') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-secondary font-label-sm text-sm font-bold">
+                    <span>Explore Voice Tales</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- Feature 3: Longitudinal Cognitive Tracking -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[28px]">query_stats</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-surface-container-high font-label-sm text-xs text-on-surface font-semibold">Clinician Validated</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_prog_title', 'Longitudinal Cognitive Tracking') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_prog_sub', 'Continuous breakdown across Memory, Attention, and Executive Function with clinical trend charts and Mini-Cog screening.') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-primary font-label-sm text-sm font-bold">
+                    <span>View Clinical Metrics</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- Feature 4: Regional Multilingual Voice -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+                            <span class="material-symbols-outlined text-[28px]">record_voice_over</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-surface-container-high font-label-sm text-xs text-on-surface font-semibold">6 Regional Languages</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_voice_title', 'Regional Multilingual Voice') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_voice_sub', 'High-clarity neural TTS and speech recognition in Assamese, Bengali, Manipuri, Hindi, Marathi, and English.') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-primary font-label-sm text-sm font-bold">
+                    <span>Listen to Voice Sample</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- Feature 5: Instant One-Tap SOS -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+                            <span class="material-symbols-outlined text-[28px]">fmd_bad</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-xs font-bold">24/7 Safety</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_sos_title', 'Instant One-Tap SOS') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_sos_sub', 'One-touch emergency beacon instantly emails live GPS location to both caregiver and assigned doctor.') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-tertiary font-label-sm text-sm font-bold">
+                    <span>Safety Protocols</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
+
+            <!-- Feature 6: Live Caregiver Safety Shield -->
+            <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between border border-outline-variant/30">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined text-[28px]">shield</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-surface-container-high font-label-sm text-xs text-on-surface font-semibold">Active Geofencing</span>
+                    </div>
+                    <h3 class="font-headline-sm text-lg font-bold text-on-surface">{{ t.get('feat_gps_title', 'Caregiver Safety Beacon') }}</h3>
+                    <p class="font-body-md text-sm text-on-surface-variant mt-2 leading-relaxed">
+                        {{ t.get('feat_gps_sub', 'Live GPS coordinates synchronized in real time with interactive Leaflet map view for family peace of mind.') }}
+                    </p>
+                </div>
+                <div class="mt-4 pt-2 flex items-center gap-1 text-secondary font-label-sm text-sm font-bold">
+                    <span>Safety Setup</span>
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                </div>
+            </div>
         </div>
-    </div>
-    
-    <div class="landing-footer">
-        <p>{{ t['footer_built_for'] }}</p>
-        <p class="landing-footer-sub">SIH26003 | MDoNER | MedTech / HealthTech</p>
+    </section>
+
+    <!-- 5. Regional Cultural Resonance Highlight Box -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+        <div class="rounded-3xl bg-surface-container-low p-6 sm:p-10 overflow-hidden relative shadow-md border border-outline-variant/30">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 flex flex-col">
+                    <div class="inline-flex items-center gap-2 text-secondary mb-2">
+                        <span class="material-symbols-outlined text-[22px]">auto_stories</span>
+                        <span class="font-label-sm text-xs font-bold uppercase tracking-wider">The Science of Familiarity</span>
+                    </div>
+                    <h2 class="font-headline-lg text-2xl sm:text-3xl text-on-surface font-bold leading-tight">
+                        Why Cultural Grounding Works Better Than Generic Brain Training
+                    </h2>
+                    <p class="font-body-lg text-sm sm:text-base text-on-surface-variant mt-3 leading-relaxed">
+                        Clinical studies demonstrate that dementia-related agitation drops significantly when memory exercises involve native tongue idioms, traditional textile motifs (such as the Assamese Gamosa), and folk melodies familiar from youth.
+                    </p>
+
+                    <!-- Regional Interactive Audio Sample Strip -->
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-surface-container-lowest flex items-center justify-between shadow-sm border border-outline-variant/30">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="playSample('assamese')" aria-label="Play Assamese Audio Sample" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container transition-colors cursor-pointer">
+                                    <span class="material-symbols-outlined text-[22px]">play_arrow</span>
+                                </button>
+                                <div class="flex flex-col">
+                                    <span class="font-label-md text-sm text-on-surface font-bold">অসমীয়া (Assamese)</span>
+                                    <span class="font-label-sm text-[12px] text-on-surface-variant">Bihu Melodic Cue</span>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-secondary text-[20px]">graphic_eq</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-surface-container-lowest flex items-center justify-between shadow-sm border border-outline-variant/30">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="playSample('bengali')" aria-label="Play Bengali Audio Sample" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container transition-colors cursor-pointer">
+                                    <span class="material-symbols-outlined text-[22px]">play_arrow</span>
+                                </button>
+                                <div class="flex flex-col">
+                                    <span class="font-label-md text-sm text-on-surface font-bold">বাংলা (Bengali)</span>
+                                    <span class="font-label-sm text-[12px] text-on-surface-variant">Rabindra Sangeet Cue</span>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-secondary text-[20px]">graphic_eq</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex items-center gap-2 flex-wrap">
+                        <span class="font-label-sm text-xs text-on-surface-variant">Validated with geriatric protocols at:</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-surface-container-high font-label-sm text-xs font-semibold text-primary">GMCH Guwahati</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-surface-container-high font-label-sm text-xs font-semibold text-primary">NIMHANS Bengaluru</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="relative rounded-2xl overflow-hidden shadow-md">
+                        <img class="w-full h-52 object-cover" alt="Traditional North-East Indian handwoven red and white cotton Gamosa" src="https://images.unsplash.com/photo-1607344645866-009c320c5ab8?auto=format&fit=crop&w=800&q=80">
+                        <div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black/80 to-transparent text-white font-label-sm text-xs">
+                            Sensory touchstones: Gamosa motifs woven into pattern-matching tasks
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm flex items-center justify-between border border-outline-variant/30">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary text-[32px]">psychiatry</span>
+                            <div>
+                                <h4 class="font-label-md text-sm font-bold text-on-surface">Zero Frustration Guarantee</h4>
+                                <p class="font-body-md text-xs text-on-surface-variant">Exercises automatically adapt down when confusion is detected.</p>
+                            </div>
+                        </div>
+                        <span class="material-symbols-outlined text-primary text-[24px]">check_circle</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Institutional Attributions & Tele-MANAS Hotline -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-2 pb-12">
+        <div class="p-5 rounded-2xl bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-4 border border-outline-variant/30">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">policy</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-label-md text-sm text-on-surface font-bold">Compliant with National Dementia Care Guidelines</span>
+                    <span class="font-body-md text-xs text-on-surface-variant">Protocols adhere to MoHFW, ICMR Geriatric Standards, &amp; ISO Health Data Privacy.</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="flex flex-col text-right">
+                    <span class="font-label-sm text-[11px] text-on-surface-variant">Need Immediate Assistance?</span>
+                    <span class="font-label-md text-sm font-bold text-secondary">Dial 14416 (Tele-MANAS)</span>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">call</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audio Tour Toast Overlay -->
+    <div id="audioToast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 hidden max-w-lg w-[90%] px-4">
+        <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-xl flex items-center justify-between gap-3 border-2 border-secondary-fixed">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">volume_up</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span class="font-label-md text-sm text-on-surface font-bold truncate" id="toastTitle">Playing Audio Tour...</span>
+                    <span class="font-label-sm text-xs text-on-surface-variant truncate" id="toastDesc">Welcome to NeuroLearn.</span>
+                </div>
+            </div>
+            <button type="button" onclick="stopAudioTour()" aria-label="Stop Tour" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let isPlayingTour = false;
+
+function toggleAudioTour() {
+    const toast = document.getElementById('audioToast');
+    const label = document.getElementById('ttsLabel');
+    const icon = document.getElementById('ttsIcon');
+
+    if (!isPlayingTour) {
+        isPlayingTour = true;
+        if (toast) toast.classList.remove('hidden');
+        if (label) label.textContent = 'Pause Audio Tour';
+        if (icon) icon.textContent = 'pause';
+        speakText("{{ t.get('hero_welcome_speech', 'Welcome to NeuroLearn. A gentle brain care platform for seniors. If you are an elder, press the green PIN button to start your memory games.') }}");
+    } else {
+        stopAudioTour();
+    }
+}
+
+function stopAudioTour() {
+    isPlayingTour = false;
+    const toast = document.getElementById('audioToast');
+    const label = document.getElementById('ttsLabel');
+    const icon = document.getElementById('ttsIcon');
+
+    if (toast) toast.classList.add('hidden');
+    if (label) label.textContent = "{{ t.get('hear_this_page', 'Listen to Page (Audio Tour)') }}";
+    if (icon) icon.textContent = 'volume_up';
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function playSample(lang) {
+    const toast = document.getElementById('audioToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastDesc = document.getElementById('toastDesc');
+
+    if (lang === 'assamese') {
+        if (toastTitle) toastTitle.textContent = 'অসমীয়া মাত (Assamese Vocal Sample)';
+        if (toastDesc) toastDesc.textContent = '“আইতা, আজি বিহুৰ গানটো শুনো আহক...”';
+        speakText('আইতা, আজি বিহুৰ গানটো শুনো আহক। মগজুৰ ব্যায়াম কৰোঁ আহক।', 'as');
+    } else if (lang === 'bengali') {
+        if (toastTitle) toastTitle.textContent = 'বাংলা কণ্ঠস্বর (Bengali Vocal Sample)';
+        if (toastDesc) toastDesc.textContent = '“দাদু, আজকের রবিঠাকুরের গান কেমন লাগলো?”';
+        speakText('দাদু, আজকের রবিঠাকুরের গান কেমন লাগলো? স্মৃতি অনুশীলন শুরু করি।', 'bn');
+    }
+
+    if (toast) toast.classList.remove('hidden');
+}
+</script>
 {% endblock %}

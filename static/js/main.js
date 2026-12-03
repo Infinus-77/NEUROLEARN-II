@@ -128,8 +128,9 @@ function readPageAloud() {
 
 // --- Language ---
 function setLanguage(lang) {
-    document.cookie = `lang=${lang};path=/;max-age=31536000`;
-    // Navigate with ?lang= so Flask context_processor picks up the new language
+    document.cookie = `lang=${lang};path=/;max-age=31536000;SameSite=Lax`;
+    document.cookie = `preferred_language=${lang};path=/;max-age=31536000;SameSite=Lax`;
+    // Navigate with ?lang= so Flask before_request picks up the new language immediately
     const url = new URL(window.location.href);
     url.searchParams.set('lang', lang);
     window.location.href = url.toString();

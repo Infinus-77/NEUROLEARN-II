@@ -1,0 +1,37 @@
+/* ==========================================================================
+   NeuroLearn 2.0 — Cognitive Clinical Report Print & Export Stylesheet
+   MoHFW / ICMR Geriatric Medical Assessment Styling
+   ========================================================================== */
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  header,
+  footer,
+  aside,
+  .print\:hidden,
+  #mobile-bottom-nav,
+  #sos-float-btn {
+    display: none !important;
+  }
+
+  #printable-report {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Prevent awkward page breaks in tables and charts */
+  table,
+  svg,
+  .bg-surface-container-low {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -288,12 +288,12 @@ def generate_recognition_game(difficulty="easy", language="en", family_photos=No
     has_real = any(i.get("is_real_photo") for i in items)
     
     titles = {
-        "en": "Mukh Chinibo — Who Is This?",
-        "hi": "मुख चिनिबो — यह कौन है?",
-        "as": "মুখ চিনিবো — এয়া কোন?",
-        "bn": "মুখ চিনিবো — এটা কে?",
-        "mni": "মুখ চিনিবো — মসি কনানো?",
-        "mr": "मुख चिनिबो — हे कोण?",
+        "en": "Face Recognition — Who Is This?",
+        "hi": "चेहरा पहचान — यह कौन है?",
+        "mr": "चेहरा ओळख — हे कोण?",
+        "as": "মুখ চিনাকি — এয়া কোন?",
+        "bn": "মুখ চেনা — এটা কে?",
+        "mni": "মশক খঙদোকপা — মসি কনানো?",
     }
     instructions = {
         "en": "Look at each photo and answer the question." if has_real else "Upload family photos for a personalized experience!",
@@ -380,12 +380,12 @@ def generate_pattern_game(difficulty="easy", language="en"):
     
     # Localized game titles
     titles = {
-        "en": "Bihu Rang — Pattern Recall",
-        "hi": "बिहू रंग — याद करो",
-        "mr": "बिहू रंग — लक्षात ठेवा",
+        "en": "Pattern Recall — Cultural Motifs",
+        "hi": "पैटर्न स्मरण — सांस्कृतिक प्रतीक",
+        "mr": "रंग आणि नक्षी स्मरण",
         "as": "বিহু ৰং — মনত ৰাখক",
-        "bn": "বিহু রং — মনে রাখো",
-        "mni": "বিহু রং — নিংশিংবিয়ু",
+        "bn": "প্যাটার্ন স্মৃতি — প্রতীক মনে রাখুন",
+        "mni": "প্যাটার্ন নীংশিংবা — খুদমশিং",
     }
     instructions = {
         "en": "Watch the NE India motifs light up, then tap them in the same order.",
@@ -467,13 +467,13 @@ def get_adaptive_difficulty(game_history):
 ROUTINE_I18N = {
     "en": {
         "morning_time": "🌅 Morning",
-        "recog_title": "Mukh Chinibo — Who Is This?",
+        "recog_title": "Face Recognition — Who Is This?",
         "recog_desc": "Recognize family members and loved ones",
         "afternoon_time": "☀️ Afternoon",
-        "pattern_title": "Bihu Rang — Pattern Recall",
-        "pattern_desc": "Remember NE India motifs in the right order",
+        "pattern_title": "Pattern Recall — Cultural Motifs",
+        "pattern_desc": "Remember Northeast motifs in the right order",
         "anytime": "🐯 Anytime",
-        "bagh_title": "Bagh-Baak — Tiger Hunt",
+        "bagh_title": "Tiger Hunt — Strategic Board Game",
         "bagh_desc": "Strategic board game — trap the tiger!",
         "comp_time": "💬 Anytime",
         "comp_title": "Talk to Companion",
@@ -482,13 +482,13 @@ ROUTINE_I18N = {
     },
     "hi": {
         "morning_time": "🌅 सुबह",
-        "recog_title": "मुख चिनिबो — यह कौन है?",
+        "recog_title": "चेहरा पहचान — यह कौन है?",
         "recog_desc": "परिवार के सदस्यों और प्रियजनों को पहचानें",
         "afternoon_time": "☀️ दोपहर",
-        "pattern_title": "बिहू रंग — याद करो",
+        "pattern_title": "पैटर्न स्मरण — सांस्कृतिक प्रतीक",
         "pattern_desc": "पूर्वोत्तर भारत के प्रतीकों को सही क्रम में याद रखें",
         "anytime": "🐯 कभी भी",
-        "bagh_title": "बाघ-बाक — बाघ का शिकार",
+        "bagh_title": "बाघ-बकरी — रणनीतिक खेल",
         "bagh_desc": "रणनीतिक खेल — बाघ को घेरें!",
         "comp_time": "💬 कभी भी",
         "comp_title": "स्मृति साथी से बात करें",
@@ -497,7 +497,7 @@ ROUTINE_I18N = {
     },
     "as": {
         "morning_time": "🌅 ৰাতিপুৱা",
-        "recog_title": "মুখ চিনিবো — এয়া কোন?",
+        "recog_title": "মুখ চিনাকি — এয়া কোন?",
         "recog_desc": "পৰিয়ালৰ সদস্য আৰু আপোনজনক চিনাক্ত কৰক",
         "afternoon_time": "☀️ দুপৰীয়া",
         "pattern_title": "বিহু ৰং — মনত ৰাখক",
@@ -512,13 +512,13 @@ ROUTINE_I18N = {
     },
     "bn": {
         "morning_time": "🌅 সকাল",
-        "recog_title": "মুখ চিনিবো — এটা কে?",
+        "recog_title": "মুখ চেনা — এটা কে?",
         "recog_desc": "পরিবারের সদস্য ও প্রিয়জনদের চিনুন",
         "afternoon_time": "☀️ দুপুর",
-        "pattern_title": "বিহু রং — মনে রাখো",
+        "pattern_title": "প্যাটার্ন স্মৃতি — প্রতীক মনে রাখুন",
         "pattern_desc": "উত্তর-পূর্ব ভারতের প্রতীকগুলো সঠিক ক্রমে মনে রাখুন",
         "anytime": "🐯 যেকোনো সময়",
-        "bagh_title": "বাঘ-বাক — বাঘ শিকার",
+        "bagh_title": "বাঘ-বন্দী — বাঘ শিকার",
         "bagh_desc": "কৌশলী খেলা — বাঘকে ফাঁদে ফেলুন!",
         "comp_time": "💬 যেকোনো সময়",
         "comp_title": "স্মৃতি সঙ্গীর সাথে কথা বলুন",
@@ -527,13 +527,13 @@ ROUTINE_I18N = {
     },
     "mni": {
         "morning_time": "🌅 অয়ুক",
-        "recog_title": "মুখ চিনিবো — মসি কনানো?",
+        "recog_title": "মশক খঙদোকপা — মসি কনানো?",
         "recog_desc": "ইমুং-মনুংগী মীশিংবু মশক খঙদোকউ",
         "afternoon_time": "☀️ নুমিৎ থাংবা",
-        "pattern_title": "বিহু রং — নীংশিংবিয়ু",
+        "pattern_title": "প্যাটার্ন নীংশিংবা — খুদমশিং",
         "pattern_desc": "মটিফশিং অচুম্বা পরিংদা নীংশিংবিয়ু",
         "anytime": "🐯 মতম চুপ্পদা",
-        "bagh_title": "বাঘ-বাক — কেই তানবা",
+        "bagh_title": "কেই তানবা — কেল্লক শান্নবা",
         "bagh_desc": "কৌশলী শান্নবা — কেইবু ফাবিয়ু!",
         "comp_time": "💬 মতম চুপ্পদা",
         "comp_title": "মরুপকা ৱারী শানবিয়ু",
@@ -542,10 +542,10 @@ ROUTINE_I18N = {
     },
     "mr": {
         "morning_time": "🌅 सकाळ",
-        "recog_title": "मुख चिनिबो — हे कोण?",
+        "recog_title": "चेहरा ओळख — हे कोण?",
         "recog_desc": "कुटुंबातील व्यक्ती आणि आप्तेष्टांना ओळखा",
         "afternoon_time": "☀️ दुपार",
-        "pattern_title": "बिहू रंग — लक्षात ठेवा",
+        "pattern_title": "रंग आणि नक्षी स्मरण",
         "pattern_desc": "ईशान्य भारतातील चिन्हे योग्य क्रमाने लक्षात ठेवा",
         "anytime": "🐯 केव्हाही",
         "bagh_title": "वाघ-बकरी — वाघाची शिकार",

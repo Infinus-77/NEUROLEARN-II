@@ -37,6 +37,7 @@
 - [Progressive Web App (PWA)](#progressive-web-app-pwa)
 - [Deployment](#deployment)
 - [API Endpoints](#api-endpoints)
+- [Database Schema](#database-schema)
 - [License](#license)
 - [Team](#team)
 
@@ -98,7 +99,7 @@ Dementia is a growing concern among the elderly population in India, particularl
 
 ### 📍 Live Location Tracking
 - Patients share GPS location via browser Geolocation API
-- Location stored in Firebase and displayed on caregiver/doctor dashboard maps
+- Location stored in Firebase and displayed on caregiver/doctor dashboard maps (Leaflet.js + OpenStreetMap)
 - Timestamp with human-readable "time ago" display
 
 ### 🔔 Smart Alert System
@@ -130,7 +131,8 @@ Dementia is a growing concern among the elderly population in India, particularl
 | **TTS** | Edge-TTS (Microsoft Neural Voices), Google TTS (fallback) |
 | **Email** | Resend API |
 | **Image Storage** | Cloudinary (cloud), Local disk (fallback) |
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript |
+| **Frontend** | HTML5, Tailwind CSS (CDN with Stitch design system), Vanilla JavaScript |
+| **Maps** | Leaflet.js + OpenStreetMap tiles |
 | **Search/RAG** | BM25 ranking with multilingual synonym expansion |
 | **PWA** | Service Worker, Web App Manifest |
 | **Deployment** | Render, Heroku-compatible (Procfile) |
@@ -163,6 +165,10 @@ Dementia is a growing concern among the elderly population in India, particularl
 │  │  │ TTS       │ │ Email        │ │   Translations     │ │ │
 │  │  │ Engine    │ │ Service      │ │   (6 Languages)    │ │ │
 │  │  └───────────┘ └──────────────┘ └────────────────────┘ │ │
+│  │  ┌───────────┐                                         │ │
+│  │  │ Storage   │                                         │ │
+│  │  │ (Cloud)   │                                         │ │
+│  │  └───────────┘                                         │ │
 │  └─────────────────────────────────────────────────────────┘ │
 │        │                │                       │             │
 │        ▼                ▼                       ▼             │
@@ -189,7 +195,6 @@ neurolearn/
 ├── sw.js                     # Service Worker (offline caching + push notifications)
 ├── .env.example              # Environment variables template
 ├── .gitignore                # Git ignore rules
-├── LICENSE                   # MIT License
 │
 ├── utils/                    # Backend utility modules
 │   ├── ai_processor.py       # LLM integration (Groq + OpenRouter), JSON cleaning, retry logic
@@ -198,7 +203,7 @@ neurolearn/
 │   ├── rag_engine.py         # RAG system — BM25 retrieval, caregiver notes indexing, synonym expansion
 │   ├── storage.py            # Cloudinary image upload with local fallback
 │   ├── tts_engine.py         # Text-to-Speech via Edge-TTS with Google TTS fallback
-│   └── translations.py       # Complete UI translations for 6 languages (1200+ lines)
+│   └── translations.py       # Complete UI translations for 6 languages (1200+ keys)
 │
 ├── templates/                # Jinja2 HTML templates
 │   ├── base.html             # Base layout with navbar, SOS button, language selector, TTS
@@ -208,32 +213,26 @@ neurolearn/
 │   ├── signup.html           # Registration (caregiver/doctor only)
 │   ├── join_invite.html      # Invite link PIN verification page
 │   ├── onboarding.html       # Patient onboarding with Mini-Cog assessment
-│   ├── loading.html          # Loading/transition screen
 │   ├── dashboard.html        # Patient dashboard (daily routine, XP, streak)
 │   ├── caregiver_dashboard.html  # Caregiver dashboard (full patient management)
 │   ├── doctor_dashboard.html # Doctor dashboard (clinical cognitive view)
 │   ├── game.html             # Recognition & Pattern game interface
 │   ├── game_bagh.html        # Bagh-Baak strategy board game
-│   ├── quiz.html             # Quiz interface
 │   ├── results.html          # Game results display
 │   ├── companion.html        # AI Memory Companion chat interface
 │   └── cognitive_report.html # Cognitive health report (emailable to doctor)
 │
 ├── static/
 │   ├── css/
-│   │   ├── styles.css        # Main application stylesheet
-│   │   └── style.css         # Additional styles
+│   │   ├── main.css          # Global application stylesheet
+│   │   ├── companion.css     # AI Companion page styles
+│   │   ├── game.css          # Game interface styles
+│   │   ├── game_bagh.css     # Bagh-Baak board game styles
+│   │   └── report.css        # Cognitive report page styles
 │   ├── js/
-│   │   ├── main.js           # Core JavaScript (SOS, location, TTS, PWA registration)
-│   │   ├── game_engine.js    # Game rendering and interaction logic
-│   │   ├── quiz.js           # Quiz functionality
-│   │   ├── results.js        # Results page logic
-│   │   ├── learn.js          # Learning module JavaScript
-│   │   ├── accessibility_engine.js  # Accessibility features
-│   │   └── emotion_detector.js      # Emotion detection module
+│   │   └── main.js           # Core JavaScript (SOS, location, TTS, PWA registration)
 │   ├── uploads/              # Local family photo storage (per patient)
-│   ├── favicon.svg           # App favicon (SVG)
-│   └── favicon.png           # App favicon (PNG)
+│   └── favicon.svg           # App favicon (SVG)
 │
 └── data/
     └── rag/                  # Local persistent RAG note storage (JSON per patient)
@@ -518,7 +517,8 @@ NeuroLearn provides complete UI localization and content generation in **6 langu
 
 ### Language Selection
 
-- Language can be set via URL parameter (`?lang=hi`), session preference, patient profile, or cookie
+- Language is synchronized via a `@app.before_request` hook before each page load
+- Can be set via the navbar language selector, URL parameter (`?lang=hi`), session, patient profile, or cookie
 - For patients, the language is automatically set from their profile (assigned by the caregiver)
 - Injected into all templates via Flask context processor
 
@@ -618,6 +618,7 @@ python app.py
 | `GET/POST` | `/login-pin` | Patient PIN-based login |
 | `GET/POST` | `/join/<token>` | Invite link login |
 | `GET` | `/logout` | Logout |
+| `GET/POST` | `/set-language` | Set preferred language (via query param or form) |
 
 ### Patient Management
 | Method | Endpoint | Description |

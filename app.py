@@ -64,20 +64,64 @@ def generate_patient_code():
     """Generate a 6-char unique patient code for linking."""
     return ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
 
+@app.before_request
+def resolve_request_language():
+    """Ensure session preferred_language is synchronized BEFORE any route handler runs."""
+    valid_langs = ("en", "hi", "mr", "as", "bn", "mni")
+    
+    # 1. Query parameter ?lang= has highest immediate priority
+    query_lang = request.args.get("lang")
+    if query_lang in valid_langs:
+        session["preferred_language"] = query_lang
+        session["lang_manually_set"] = True
+        if session.get("role") == "patient":
+            prof = session.get("patient_profile") or {}
+            prof["language"] = query_lang
+            session["patient_profile"] = prof
+        return
+
+    # 2. Cookie 'lang' or 'preferred_language'
+    cookie_lang = request.cookies.get("lang") or request.cookies.get("preferred_language")
+    if cookie_lang in valid_langs:
+        if not session.get("preferred_language") or (session.get("lang_manually_set") and session.get("preferred_language") != cookie_lang):
+            session["preferred_language"] = cookie_lang
+            return
+
+    # 3. Fallback to existing session or patient profile
+    if not session.get("preferred_language"):
+        profile = session.get("patient_profile", {})
+        session["preferred_language"] = profile.get("language") or "en"
+
+
+@app.route("/set-language", methods=["GET", "POST"])
+def set_language_route():
+    """Explicitly change the application UI language and persist across session and cookies."""
+    valid_langs = ("en", "hi", "mr", "as", "bn", "mni")
+    lang = request.args.get("lang") or (request.get_json(silent=True) or {}).get("lang") or request.form.get("lang") or "en"
+    if lang in valid_langs:
+        session["preferred_language"] = lang
+        session["lang_manually_set"] = True
+        if session.get("role") == "patient":
+            prof = session.get("patient_profile") or {}
+            prof["language"] = lang
+            session["patient_profile"] = prof
+
+    ref = request.referrer or url_for("dashboard")
+    from urllib.parse import urlparse, urlencode, parse_qs, urlunparse
+    u = urlparse(ref)
+    q = parse_qs(u.query)
+    q["lang"] = [lang]
+    new_url = urlunparse((u.scheme, u.netloc, u.path, u.params, urlencode(q, doseq=True), u.fragment))
+
+    resp = redirect(new_url) if request.method == "GET" else jsonify({"success": True, "lang": lang})
+    resp.set_cookie("lang", lang, max_age=31536000, path="/", samesite="Lax")
+    resp.set_cookie("preferred_language", lang, max_age=31536000, path="/", samesite="Lax")
+    return resp
+
+
 @app.context_processor
 def inject_translations():
     """Inject localized UI translation dictionary into all templates."""
-    lang = request.args.get("lang")
-    if lang:
-        session["preferred_language"] = lang
-    else:
-        profile = session.get("patient_profile", {})
-        # If logged in as patient, ensure language matches their profile unless manually chosen
-        if session.get("role") == "patient" and profile.get("language") and not session.get("lang_manually_set"):
-            session["preferred_language"] = profile["language"]
-        elif not session.get("preferred_language"):
-            session["preferred_language"] = profile.get("language") or request.cookies.get("preferred_language", "en")
-    
     current_lang = session.get("preferred_language", "en")
     return {
         "t": get_translations(current_lang),
@@ -1289,7 +1333,16 @@ def get_linked_patient_data(linked_patient_id):
         
         try:
             photo_docs = db.collection('family_photos').where('patient_id', '==', linked_patient_id).get()
-            family_photos = [d.to_dict() | {'doc_id': d.id} for d in photo_docs]
+            family_photos = []
+            for d in photo_docs:
+                p_data = d.to_dict()
+                p_data['doc_id'] = d.id
+                p_data['id'] = d.id
+                p_data['name'] = p_data.get('person_name') or p_data.get('name') or ''
+                p_data['person_name'] = p_data['name']
+                p_data['url'] = p_data.get('photo_url') or p_data.get('url') or ''
+                p_data['photo_url'] = p_data['url']
+                family_photos.append(p_data)
         except:
             pass
     
@@ -1458,8 +1511,8 @@ def doctor_dashboard():
 @login_required
 def api_upload_family_photo():
     """Caregiver uploads a family photo with name and relationship."""
-    person_name = request.form.get("person_name", "").strip()
-    relationship = request.form.get("relationship", "").strip()
+    person_name = (request.form.get("person_name") or request.form.get("name") or "").strip()
+    relationship = (request.form.get("relationship") or "").strip()
     
     if not person_name:
         return jsonify({"error": "Person name is required"}), 400
@@ -1485,35 +1538,43 @@ def api_upload_family_photo():
         file.save(filepath)
         photo_url = f"/static/uploads/{linked_patient_id}/{filename}"
     
-    # Save metadata to Firestore
+    # Save metadata to Firestore with both key formats for compatibility
     db.collection('family_photos').add({
         'patient_id': linked_patient_id,
         'uploaded_by': session["user_id"],
         'person_name': person_name,
+        'name': person_name,
         'relationship': relationship,
         'photo_url': photo_url,
+        'url': photo_url,
         'filename': filename,
         'uploaded_at': time.time()
     })
     
     print(f"📸 [PHOTO] Uploaded: {person_name} ({relationship}) for patient {linked_patient_id}")
-    return jsonify({"success": True, "photo_url": photo_url, "person_name": person_name})
+    return jsonify({"success": True, "photo_url": photo_url, "url": photo_url, "person_name": person_name, "name": person_name})
 
 
 @app.route("/api/delete-family-photo", methods=["POST"])
 @login_required
 def api_delete_family_photo():
     """Delete a family photo."""
-    doc_id = request.json.get("doc_id")
+    req_data = request.get_json(silent=True) or {}
+    doc_id = req_data.get("doc_id") or req_data.get("photo_id")
     if doc_id:
         try:
             photo_doc = db.collection('family_photos').document(doc_id).get()
             if photo_doc.exists:
                 photo_data = photo_doc.to_dict()
-                # Delete file
-                filepath = os.path.join(app.root_path, photo_data.get('photo_url', '').lstrip('/'))
-                if os.path.exists(filepath):
-                    os.remove(filepath)
+                # Delete file if stored locally
+                raw_url = photo_data.get('photo_url') or photo_data.get('url', '')
+                if raw_url.startswith('/static/uploads/'):
+                    filepath = os.path.join(app.root_path, raw_url.lstrip('/'))
+                    if os.path.exists(filepath):
+                        try:
+                            os.remove(filepath)
+                        except:
+                            pass
                 # Delete Firestore doc
                 db.collection('family_photos').document(doc_id).delete()
                 return jsonify({"success": True})

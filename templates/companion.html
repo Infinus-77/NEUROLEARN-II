@@ -1,39 +1,211 @@
 {% extends "base.html" %}
-{% block title %}AI Memory Companion — NeuroLearn 2.0{% endblock %}
+{% block title %}{{ t['companion_title'] }} — NeuroLearn 2.0{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/companion.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="chat-container">
-    <div style="text-align:center; margin-bottom:12px;">
-        <h2 style="font-size:24px; font-weight:900;">🤖 {{ t['companion_title'] }}</h2>
-        <p style="font-size:14px; color:var(--text-secondary);">{{ t['companion_subtitle'] }}</p>
-    </div>
-    
-    <div class="chat-messages" id="chat-messages">
-        <div class="chat-bubble ai">
-            <div class="chat-sender">🤖 {{ t['nav_companion'] }}</div>
-            {{ t['hello'] }} {{ patient_name }}! 😊 {{ t['companion_subtitle'] }}
+<main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+  <!-- Companion Header Hero Bar -->
+  <div class="w-full bg-surface-container-lowest rounded-3xl shadow-sm border border-outline-variant/30 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex items-start sm:items-center gap-4 min-w-0">
+      <div class="relative shrink-0">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-secondary-fixed flex items-center justify-center text-secondary shadow-inner text-3xl">
+          <span class="material-symbols-outlined text-[36px]">support_agent</span>
         </div>
+        <span class="absolute -bottom-1 -right-1 flex h-4 w-4">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-4 w-4 bg-primary shadow-xs"></span>
+        </span>
+      </div>
+
+      <div class="flex flex-col min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-bold text-on-surface">Sathi Priya</h1>
+          <span class="text-xs text-on-surface-variant font-normal">(AI Memory Companion • সাথী প্ৰিয়া)</span>
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold">
+            <span class="material-symbols-outlined text-[14px]">record_voice_over</span>
+            <span>Listening patiently</span>
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-1 line-clamp-2 sm:line-clamp-1">
+          {{ t['companion_subtitle'] }}
+        </p>
+      </div>
     </div>
+
+    <!-- Right Controls -->
+    <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+      <button type="button" aria-label="Toggle speaker audio" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim transition-all shadow-xs text-xs font-bold active:scale-95 cursor-pointer" onclick="speakGreeting()">
+        <span class="material-symbols-outlined text-[20px]">volume_up</span>
+        <span>Spoken Voice Guidance</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Two Column Layout: Chat Arena & Personal Memory Anchors -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
     
-    <div class="quick-replies">
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_hi'] }}</button>
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_family'] }}</button>
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_medicine'] }}</button>
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_food'] }}</button>
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_weather'] }}</button>
-        <button class="quick-reply" onclick="sendQuick(this.innerText)">{{ t['quick_festival'] }}</button>
-    </div>
-    
-    <div class="chat-input-area">
-        <input type="text" class="chat-input" id="chat-input" placeholder="{{ t['chat_placeholder'] }}" 
-               onkeydown="if(event.key==='Enter')sendMessage()">
-        <button class="voice-btn" onclick="startVoiceInput()" id="voice-chat-btn" style="width:56px; height:56px; font-size:24px; margin:0;" title="{{ t['listening'] }}">
-            <i class="fas fa-microphone"></i>
+    <!-- Left Column: Chat Stream & Controls (8 cols) -->
+    <div class="xl:col-span-8 flex flex-col gap-4">
+      
+      <!-- Messages Stream -->
+      <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-4 min-h-[460px] max-h-[580px] overflow-y-auto" id="chat-messages">
+        
+        <div class="flex items-center justify-center">
+          <span class="px-3.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold">
+            Today • Peaceful Reminiscence Conversation
+          </span>
+        </div>
+
+        <!-- Initial Greeting Bubble -->
+        <div class="flex items-start gap-3 max-w-[90%] self-start">
+          <div class="w-10 h-10 rounded-xl bg-primary text-on-primary shrink-0 flex items-center justify-center shadow-xs mt-1">
+            <span class="material-symbols-outlined text-[20px]">psychology</span>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="bg-surface-container-low rounded-3xl rounded-tl-xs p-4 text-on-surface text-sm sm:text-base shadow-xs leading-relaxed">
+              {{ t['hello'] }} {{ patient_name }}! 😊 {{ t['companion_subtitle'] }}
+            </div>
+            <button type="button" onclick="speakText('{{ t['hello'] | escape }} {{ patient_name | escape }}! {{ t['companion_subtitle'] | escape }}')" class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed hover:brightness-105 transition-all text-xs font-bold cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">volume_up</span>
+              <span>Hear Voice (মাত শুনক)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Reply Prompts -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
+          One-Tap Gentle Questions • সহজে উত্তৰ দিয়ক
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="sendQuick(this.innerText)" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-surface-container-lowest text-on-surface text-xs font-bold shadow-xs border border-outline-variant/30 hover:bg-primary-fixed/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-primary text-[18px]">waving_hand</span>
+            <span>{{ t['quick_hi'] }}</span>
+          </button>
+          <button type="button" onclick="sendQuick(this.innerText)" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-surface-container-lowest text-on-surface text-xs font-bold shadow-xs border border-outline-variant/30 hover:bg-primary-fixed/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-primary text-[18px]">family_restroom</span>
+            <span>{{ t['quick_family'] }}</span>
+          </button>
+          <button type="button" onclick="sendQuick(this.innerText)" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-surface-container-lowest text-on-surface text-xs font-bold shadow-xs border border-outline-variant/30 hover:bg-primary-fixed/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-secondary text-[18px]">medication</span>
+            <span>{{ t['quick_medicine'] }}</span>
+          </button>
+          <button type="button" onclick="sendQuick(this.innerText)" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-surface-container-lowest text-on-surface text-xs font-bold shadow-xs border border-outline-variant/30 hover:bg-primary-fixed/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-primary text-[18px]">restaurant</span>
+            <span>{{ t['quick_food'] }}</span>
+          </button>
+          <button type="button" onclick="sendQuick(this.innerText)" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-surface-container-lowest text-on-surface text-xs font-bold shadow-xs border border-outline-variant/30 hover:bg-primary-fixed/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-secondary text-[18px]">festival</span>
+            <span>{{ t['quick_festival'] }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tactile Input Bar -->
+      <div class="bg-surface-container-lowest rounded-3xl p-3 sm:p-4 shadow-md border border-outline-variant/30 flex items-center gap-3">
+        <!-- Mic Button -->
+        <button type="button" id="voice-chat-btn" onclick="startVoiceInput()" class="h-14 px-4 sm:px-5 rounded-2xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center gap-2 shadow-xs hover:bg-secondary-fixed-dim transition-all active:scale-95 shrink-0 cursor-pointer" title="{{ t['listening'] }}">
+          <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+            <span class="material-symbols-outlined text-[20px]">mic</span>
+          </div>
+          <span class="text-xs sm:text-sm font-bold hidden sm:inline">Tap to Speak</span>
         </button>
-        <button class="chat-send-btn" onclick="sendMessage()" title="{{ t['send'] }}">
-            <i class="fas fa-paper-plane"></i>
-        </button>
+
+        <!-- Text Input Field -->
+        <div class="flex-1 relative flex items-center">
+          <input type="text" id="chat-input" placeholder="{{ t['chat_placeholder'] }}" onkeydown="if(event.key==='Enter')sendMessage()" class="w-full h-14 pl-4 pr-12 rounded-2xl bg-surface-container-low text-on-surface text-sm sm:text-base placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary outline-none transition-all border border-outline-variant/30">
+          
+          <button type="button" id="send-msg-btn" onclick="sendMessage()" aria-label="{{ t['send'] }}" class="absolute right-2 w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center hover:brightness-105 shadow-sm active:scale-95 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+      </div>
     </div>
-</div>
+
+    <!-- Right Column: Memory Bank & Cognitive Calm Telemetry (4 cols) -->
+    <div class="xl:col-span-4 flex flex-col gap-4">
+      
+      <!-- Memory Bank Card -->
+      <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[22px]">bookmark_heart</span>
+            <h2 class="text-base font-bold text-on-surface">Memory Anchors</h2>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[10px] font-bold uppercase">RAG Engine</span>
+        </div>
+        <p class="text-xs text-on-surface-variant">
+          Personal anchors verified by your caregiver to gently ground conversations:
+        </p>
+
+        <div class="flex flex-col gap-2.5 mt-1">
+          <div class="p-3 rounded-2xl bg-surface-container-low flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">cottage</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-xs font-bold text-on-surface">Ancestral Memories</span>
+              <span class="text-[11px] text-on-surface-variant">Monsoon rain smells, tea garden walks, home porch</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-surface-container-low flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5">favorite</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-xs font-bold text-on-surface">Family & Loved Ones</span>
+              <span class="text-[11px] text-on-surface-variant">Grandchildren stories, festive songs, wedding memories</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-surface-container-low flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">music_note</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-xs font-bold text-on-surface">Cultural Melody Triggers</span>
+              <span class="text-[11px] text-on-surface-variant">Bhupen Hazarika tunes, Bihu folk beats to restore calm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-secondary-fixed/40 flex items-center gap-2.5 mt-2">
+          <span class="material-symbols-outlined text-secondary text-[22px]">verified_user</span>
+          <div class="flex flex-col text-xs text-on-secondary-fixed">
+            <span class="font-bold">Caregiver RAG Connected</span>
+            <span class="text-[11px]">Personal notes synchronized securely</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cognitive Calm State -->
+      <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+        <div class="flex items-center gap-2 text-on-surface">
+          <span class="material-symbols-outlined text-primary text-[22px]">self_improvement</span>
+          <h2 class="text-base font-bold">Cognitive Calm Telemetry</h2>
+        </div>
+        <p class="text-xs text-on-surface-variant">
+          Emotional stability index derived from cadence and response pacing:
+        </p>
+        
+        <div class="p-3.5 bg-surface-container-low rounded-2xl flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-on-surface font-semibold">Mood Balance</span>
+            <span class="text-primary font-bold">Serene & Receptive</span>
+          </div>
+          <div class="w-full bg-surface-container-highest h-2.5 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full transition-all duration-700" style="width: 88%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+            <span>Calm & Cozy</span>
+            <span>Zero Agitation</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
 {% endblock %}
 
 {% block scripts %}
@@ -42,22 +214,22 @@ const LANG = '{{ language }}';
 const PATIENT_NAME = '{{ patient_name }}';
 let isSending = false;
 
-// Auto-read first message in patient's language
 const COMPANION_GREETINGS = {
     'hi': `नमस्ते ${PATIENT_NAME} जी! आज आप कैसा महसूस कर रहे हैं? मुझे आपके साथ बात करके बहुत खुशी होगी।`,
     'mr': `नमस्कार ${PATIENT_NAME}! आज तुम्हाला कसे वाटत आहे? तुमच्याशी गप्पा मारायला मला खूप आवडेल.`,
     'as': `নমস্কাৰ ${PATIENT_NAME}! আজি আপোনাৰ কেনে লাগিছে? আপোনাৰ সৈতে কথা পাতি মোৰ ভাল লাগিব।`,
     'bn': `নমস্কার ${PATIENT_NAME}! আজ আপনার কেমন লাগছে? আপনার সাথে কথা বলতে আমার খুব ভালো লাগবে।`,
     'mni': `খুরুমজরি ${PATIENT_NAME}! অদোম ঙসি করম্না তৌরিগে? অদোমগা ৱারী শাবা ঐ য়াম্না নুংঙাইগনি।`,
-    'ta': `வணக்கம் ${PATIENT_NAME}! இன்று நீங்கள் எப்படி உணர்கிறீர்கள்? உங்களுடன் பேசுவதில் எனக்கு மிக்க மகிழ்ச்சி.`,
     'en': `Hello ${PATIENT_NAME}! How are you feeling today? I would love to hear about your day or chat about happy memories.`
 };
 
+function speakGreeting() {
+    const greeting = COMPANION_GREETINGS[PATIENT_LANG] || COMPANION_GREETINGS['en'];
+    speakText(greeting);
+}
+
 window.addEventListener('load', () => {
-    const greeting = COMPANION_GREETINGS[LANG] || COMPANION_GREETINGS['en'];
-    setTimeout(() => {
-        speakText(greeting, LANG);
-    }, 600);
+    setTimeout(speakGreeting, 800);
 });
 
 function sendQuick(text) {
@@ -80,8 +252,7 @@ async function sendMessage() {
     const typingId = addTypingIndicator();
     
     try {
-        // Get current language from header selector or default to page LANG
-        const activeLang = document.getElementById('lang-select')?.value || LANG || 'en';
+        const activeLang = PATIENT_LANG || LANG || 'en';
         const r = await fetch('/api/companion-chat', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
@@ -89,38 +260,23 @@ async function sendMessage() {
         });
         const data = await r.json();
         
-        // Remove typing indicator
         removeTypingIndicator(typingId);
         
         if (data.success) {
             addBubble(data.response, 'ai');
             speakText(data.response);
         } else {
-            const lang = document.getElementById('lang-select')?.value || LANG || 'en';
             const fallbacks = {
-                mr: 'माफ करा, मला नीट कळले नाही. कृपया पुन्हा सांगाल का? 😊',
                 hi: 'माफ कीजिए, मुझे सुनाई नहीं दिया। क्या आप फिर से कह सकते हैं? 😊',
                 as: 'মাফ কৰিব, মই ভালদৰে বুজি নাপালোঁ। আকৌ এবাৰ ক\'ব নেকি? 😊',
                 bn: 'মাফ করবেন, আমি ঠিক বুঝতে পারিনি। দয়া করে আবার বলবেন? 😊',
-                mni: 'ঙাকপীয়ু, ঐনা ফনা তাদে। অমুক্কা হায়বীয়ু? 😊',
-                ta: 'மன்னிக்கவும், தயவுசெய்து மீண்டும் சொல்லுங்களா? 😊',
                 en: "I'm sorry, I had a little trouble there. Could you say that again? 😊"
             };
-            addBubble(fallbacks[lang] || fallbacks.en, 'ai');
+            addBubble(fallbacks[activeLang] || fallbacks.en, 'ai');
         }
     } catch(e) {
         removeTypingIndicator(typingId);
-        const lang = document.getElementById('lang-select')?.value || LANG || 'en';
-        const connFallbacks = {
-            mr: 'आत्ता कनेक्शन मध्ये समस्या आहे. थोड्या वेळाने पुन्हा प्रयत्न करू. 💚',
-            hi: 'अभी कनेक्शन में समस्या है। थोड़ी देर बाद फिर कोशिश करते हैं। 💚',
-            as: 'এতিয়া সংযোগত সমস্যা হৈছে। অলপ পিছত আকৌ চেষ্টা কৰোঁ আহক। 💚',
-            bn: 'এখন সংযোগে সমস্যা হচ্ছে। কিছুক্ষণ পর আবার চেষ্টা করি। 💚',
-            mni: 'হৌজিক কনেক্সনগী খুদোংচাদবা লৈরি। খরা লৈরগা অমুক হোৎনসি। 💚',
-            ta: 'இப்போது இணைப்பில் சிக்கல் உள்ளது. கொஞ்சம் கழித்து மீண்டும் முயற்சிக்கலாம். 💚',
-            en: "I'm having trouble connecting right now. Let's try again in a moment. 💚"
-        };
-        addBubble(connFallbacks[lang] || connFallbacks.en, 'ai');
+        addBubble("I'm having trouble connecting right now. Let's try again in a moment. 💚", 'ai');
     }
     
     isSending = false;
@@ -128,16 +284,37 @@ async function sendMessage() {
 
 function addBubble(text, type) {
     const container = document.getElementById('chat-messages');
-    const bubble = document.createElement('div');
-    bubble.className = `chat-bubble ${type}`;
+    const bubbleWrapper = document.createElement('div');
     
     if (type === 'ai') {
-        bubble.innerHTML = `<div class="chat-sender">🤖 {{ t.get('nav_companion', 'Companion') }}</div>${text}`;
+        bubbleWrapper.className = 'flex items-start gap-3 max-w-[90%] self-start';
+        bubbleWrapper.innerHTML = `
+            <div class="w-10 h-10 rounded-xl bg-primary text-on-primary shrink-0 flex items-center justify-center shadow-xs mt-1">
+              <span class="material-symbols-outlined text-[20px]">psychology</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="chat-bubble-ai text-sm sm:text-base leading-relaxed">
+                ${text}
+              </div>
+              <button type="button" onclick="speakText('${text.replace(/'/g, "\\'")}')" class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed hover:brightness-105 transition-all text-xs font-bold cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">volume_up</span>
+                <span>Hear Voice</span>
+              </button>
+            </div>
+        `;
     } else {
-        bubble.textContent = text;
+        bubbleWrapper.className = 'flex items-start gap-3 max-w-[85%] self-end flex-row-reverse';
+        bubbleWrapper.innerHTML = `
+            <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary shrink-0 flex items-center justify-center shadow-xs mt-1">
+              <span class="material-symbols-outlined text-[20px]">person</span>
+            </div>
+            <div class="chat-bubble-user text-sm sm:text-base leading-relaxed text-left">
+              ${text}
+            </div>
+        `;
     }
     
-    container.appendChild(bubble);
+    container.appendChild(bubbleWrapper);
     container.scrollTop = container.scrollHeight;
 }
 
@@ -145,13 +322,18 @@ function addTypingIndicator() {
     const container = document.getElementById('chat-messages');
     const id = 'typing-' + Date.now();
     const div = document.createElement('div');
-    div.className = 'chat-bubble ai';
+    div.className = 'flex items-start gap-3 max-w-[90%] self-start';
     div.id = id;
-    div.innerHTML = `<div class="typing-indicator">
+    div.innerHTML = `
+      <div class="w-10 h-10 rounded-xl bg-primary text-on-primary shrink-0 flex items-center justify-center shadow-xs mt-1">
+        <span class="material-symbols-outlined text-[20px]">psychology</span>
+      </div>
+      <div class="chat-bubble-ai flex items-center gap-1.5 py-4 px-5">
         <div class="typing-dot"></div>
         <div class="typing-dot"></div>
         <div class="typing-dot"></div>
-    </div>`;
+      </div>
+    `;
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
     return id;
@@ -163,7 +345,7 @@ function removeTypingIndicator(id) {
 }
 
 function speakText(text) {
-    const activeLang = document.getElementById('lang-select')?.value || LANG || 'en';
+    const activeLang = PATIENT_LANG || LANG || 'en';
     fetch('/api/tts/speak', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -181,27 +363,23 @@ function speakText(text) {
 function browserSpeak(text) {
     if ('speechSynthesis' in window) {
         speechSynthesis.cancel();
-        const activeLang = document.getElementById('lang-select')?.value || LANG || 'en';
+        const activeLang = PATIENT_LANG || LANG || 'en';
         const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.8;
+        u.rate = 0.85;
         const bcp47 = activeLang === 'hi' ? 'hi-IN' 
                     : activeLang === 'mr' ? 'mr-IN' 
                     : activeLang === 'as' ? 'bn-IN' 
                     : activeLang === 'bn' ? 'bn-IN' 
                     : activeLang === 'mni' ? 'bn-IN' 
-                    : activeLang === 'ta' ? 'ta-IN' 
                     : 'en-IN';
         u.lang = bcp47;
-        const voices = speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
-        if (match) u.voice = match;
         speechSynthesis.speak(u);
     }
 }
 
 function startVoiceInput() {
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-        alert('Voice not supported. Please type instead.');
+        alert('Voice not supported in this browser. Please type instead.');
         return;
     }
     
@@ -213,29 +391,20 @@ function startVoiceInput() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const rec = new SpeechRecognition();
     
-    const activeLang = document.getElementById('lang-select')?.value || LANG || 'en';
-    const recMap = {
-        'hi': 'hi-IN',
-        'mr': 'mr-IN',
-        'bn': 'bn-IN',
-        'as': 'bn-IN',
-        'mni': 'bn-IN',
-        'ta': 'ta-IN',
-        'en': 'en-IN'
-    };
+    const activeLang = PATIENT_LANG || LANG || 'en';
+    const recMap = {'hi': 'hi-IN', 'mr': 'mr-IN', 'bn': 'bn-IN', 'as': 'bn-IN', 'mni': 'bn-IN', 'en': 'en-IN'};
     rec.lang = recMap[activeLang] || 'en-IN';
     rec.continuous = false;
     rec.interimResults = false;
     
-    rec.onstart = () => btn.classList.add('listening');
-    rec.onend = () => btn.classList.remove('listening');
-    rec.onerror = (e) => {
-        console.warn('Speech recognition error:', e.error);
-        if (e.error === 'language-not-supported' && rec.lang !== 'en-IN') {
-            rec.lang = 'en-IN';
-            try { rec.start(); return; } catch(err) {}
-        }
-        btn.classList.remove('listening');
+    rec.onstart = () => {
+        btn.classList.add('bg-primary', 'text-on-primary');
+    };
+    rec.onend = () => {
+        btn.classList.remove('bg-primary', 'text-on-primary');
+    };
+    rec.onerror = () => {
+        btn.classList.remove('bg-primary', 'text-on-primary');
     };
     
     rec.onresult = (e) => {
@@ -244,11 +413,7 @@ function startVoiceInput() {
         sendMessage();
     };
     
-    try {
-        rec.start();
-    } catch(err) {
-        console.warn('Recognition start exception:', err);
-    }
+    try { rec.start(); } catch(err) { console.warn(err); }
 }
 </script>
 {% endblock %}

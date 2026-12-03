@@ -1,114 +1,165 @@
 {% extends "base.html" %}
 {% block title %}{{ t.get('bagh_title', 'Bagh-Baak — Tiger Hunt') }} | NeuroLearn 2.0{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game_bagh.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="game-container">
-    <div class="game-header">
-        <h1 class="game-title" style="font-family: var(--font-heading);">
-            <i class="ph ph-paw-print"></i> {{ t.get('bagh_title', 'Bagh-Baak — Tiger Hunt') }}
-        </h1>
-        <p class="game-instruction" id="game-instruction">
-            {{ t.get('bagh_instruction', "Place your goats to surround the tiger. Don't let the tiger eat your goats!") }}
-        </p>
-        <button class="btn-tts-hero mt-16" onclick="speakText(document.getElementById('game-instruction').textContent)" style="font-size:14px; padding:8px 16px;">
-            <i class="fas fa-volume-up"></i> {{ t.get('btn_read_aloud', 'Read Aloud') }}
-        </button>
-    </div>
+<main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
 
-    <div class="game-stats">
-        <div class="game-stat"><span style="color: var(--secondary);">🐐</span> <span id="goats-left">8</span> <span id="lbl-goats">{{ t.get('bagh_goats', 'goats') }}</span></div>
-        <div class="game-stat"><span style="color: var(--accent);">💀</span> <span id="goats-eaten">0</span> <span id="lbl-eaten">{{ t.get('bagh_eaten', 'eaten') }}</span></div>
-        <div class="game-stat"><span style="color: var(--primary);">🏆</span> <span id="move-count">0</span> <span id="lbl-moves">{{ t.get('bagh_moves', 'moves') }}</span></div>
-        <div class="game-stat"><span>⏱️</span> <span id="timer">0:00</span></div>
-    </div>
-
-    <!-- Phase indicator -->
-    <div id="phase-indicator" style="text-align:center; margin-bottom:16px;">
-        <span class="badge badge-green" id="phase-badge">Phase 1: Place your goats</span>
-    </div>
-
-    <!-- SVG Board -->
-    <div class="bagh-board-container">
-        <svg id="bagh-board" viewBox="0 0 400 400" class="bagh-board">
-            <!-- Board will be drawn by JS -->
-        </svg>
-    </div>
-
-    <!-- Move hints -->
-    <div id="hint-area" style="text-align:center; margin-top:16px;">
-        <p id="hint-text" style="font-size:18px; font-weight:600; color: var(--text-secondary);">
-            Tap a glowing intersection to place a goat.
-        </p>
-    </div>
-
-    <!-- Game over overlay -->
-    <div id="game-over-overlay" style="display:none;" class="bagh-overlay">
-        <div class="bagh-result-card">
-            <div id="result-icon" style="font-size:72px; margin-bottom:16px;"></div>
-            <h2 id="result-title" style="font-family: var(--font-heading); font-size:28px;"></h2>
-            <p id="result-msg" style="color: var(--text-secondary); margin:12px 0 24px;"></p>
-            <div id="result-stats" style="margin-bottom:24px;"></div>
-            <a href="/dashboard" class="btn-primary" style="width:auto; padding:14px 32px;">
-                ← {{ t.get('back_to_home', 'Back to Home') }}
-            </a>
+  <!-- Header & Cultural Story Banner -->
+  <div class="relative w-full rounded-3xl bg-surface-container-lowest shadow-md p-6 sm:p-8 border border-outline-variant/30 overflow-hidden">
+    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-fixed/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-secondary-fixed/40 blur-2xl pointer-events-none"></div>
+    
+    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-col gap-1 max-w-2xl">
+        <div class="flex items-center gap-2 mb-1 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary font-bold text-xs">
+            <span class="material-symbols-outlined text-[16px]">psychology</span>
+            <span>Executive Planning & Focus</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold text-xs">
+            অসমীয়া পৰম্পৰাগত খেল
+          </span>
         </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+          Tiger Hunt Strategic Logic • বাঘ-বকলী <span class="text-primary font-bold text-lg">(Bagh-Baak)</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          Traditional Assamese mind-board game for strategic foresight. Play leisurely with calm reflection — no timers or rush.
+        </p>
+      </div>
+
+      <button type="button" class="flex items-center gap-2 px-4 py-2.5 bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim rounded-2xl font-bold text-xs sm:text-sm shadow-sm transition-all shrink-0 cursor-pointer active:scale-95" id="ttsButton" onclick="readRulesAloud()">
+        <span class="material-symbols-outlined text-[20px] text-secondary">volume_up</span>
+        <span>Read Aloud Rules</span>
+      </button>
     </div>
-</div>
+  </div>
+
+  <!-- 5 Stat Chips -->
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+    <!-- Goats Left -->
+    <div class="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-outline-variant/30 flex flex-col">
+      <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-bold mb-1">
+        <span class="material-symbols-outlined text-primary text-[18px]">pets</span>
+        <span>Goats Left</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xl font-extrabold text-on-surface" id="goats-left">8</span>
+        <span class="text-xs text-on-surface-variant">to place</span>
+      </div>
+      <span class="text-[11px] text-primary font-semibold mt-0.5">🐐 বকলী বাকী</span>
+    </div>
+
+    <!-- Goats on Board -->
+    <div class="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-outline-variant/30 flex flex-col">
+      <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-bold mb-1">
+        <span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+        <span>On Board</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xl font-extrabold text-primary" id="goats-board">0</span>
+        <span class="text-xs text-on-surface-variant">goats</span>
+      </div>
+      <span class="text-[11px] text-primary font-semibold mt-0.5">🛡️ স্থিৰ বকলী</span>
+    </div>
+
+    <!-- Goats Eaten -->
+    <div class="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-outline-variant/30 flex flex-col">
+      <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-bold mb-1">
+        <span class="material-symbols-outlined text-error text-[18px]">favorite</span>
+        <span>Lost</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xl font-extrabold text-error" id="goats-eaten">0</span>
+        <span class="text-xs text-on-surface-variant">eaten</span>
+      </div>
+      <span class="text-[11px] text-on-surface-variant font-semibold mt-0.5">🌾 কোনো হানি নাই</span>
+    </div>
+
+    <!-- Mindful Moves -->
+    <div class="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-outline-variant/30 flex flex-col">
+      <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-bold mb-1">
+        <span class="material-symbols-outlined text-secondary text-[18px]">play_arrow</span>
+        <span>Moves</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xl font-extrabold text-secondary" id="move-count">0</span>
+        <span class="text-xs text-on-surface-variant">moves</span>
+      </div>
+      <span class="text-[11px] text-secondary font-semibold mt-0.5">🐾 খোজ</span>
+    </div>
+
+    <!-- Timer / Rhythm -->
+    <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-outline-variant/30 flex flex-col">
+      <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-bold mb-1">
+        <span class="material-symbols-outlined text-primary text-[18px]">timer</span>
+        <span>Rhythm</span>
+      </div>
+      <div class="flex items-baseline gap-1">
+        <span class="text-xl font-extrabold text-on-surface" id="timer">0:00</span>
+      </div>
+      <span class="text-[11px] text-on-surface-variant mt-0.5">⏳ No pressure</span>
+    </div>
+  </div>
+
+  <!-- Phase & Sathi Hint Bar -->
+  <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-4 rounded-2xl bg-surface-container-low border border-outline-variant/20 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]">pan_tool_alt</span>
+      </div>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-on-surface" id="phase-badge">Phase 1: Place your goats</span>
+          <span class="h-2 w-2 rounded-full bg-primary animate-ping"></span>
+        </div>
+        <span class="text-xs text-on-surface-variant" id="hint-text">Tap any glowing node to safely place your pastoral goat piece.</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-secondary-fixed/70 text-on-secondary-fixed self-start md:self-center text-xs">
+      <span class="material-symbols-outlined text-secondary text-[20px] shrink-0">wb_incandescent</span>
+      <p class="leading-snug">
+        <strong>Tip:</strong> Two goats on adjacent points block the tiger from jumping!
+      </p>
+    </div>
+  </div>
+
+  <!-- Board Arena -->
+  <div class="flex flex-col items-center justify-center p-6 sm:p-8 rounded-3xl bg-surface-container-lowest shadow-md border border-outline-variant/30 relative">
+    <div class="w-full max-w-[420px] sm:max-w-[460px] aspect-square relative flex items-center justify-center select-none touch-manipulation">
+      <svg id="bagh-board" viewBox="0 0 400 400" class="w-full h-full drop-shadow-md cursor-pointer">
+        <!-- Drawn dynamically by JS -->
+      </svg>
+    </div>
+  </div>
+
+  <!-- Game Over Celebration Modal -->
+  <div id="game-over-overlay" class="hidden fixed inset-0 bg-on-surface/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant/40 rounded-3xl p-6 sm:p-8 text-center max-w-sm w-full shadow-2xl flex flex-col items-center gap-4">
+      <div id="result-icon" class="text-6xl"></div>
+      <h2 id="result-title" class="text-2xl font-extrabold text-on-surface"></h2>
+      <p id="result-msg" class="text-sm text-on-surface-variant leading-relaxed"></p>
+      <div id="result-stats" class="w-full py-3 bg-surface-container-low rounded-2xl text-xs font-bold text-on-surface"></div>
+      
+      <div class="flex gap-3 w-full">
+        <button type="button" onclick="init()" class="flex-1 py-3.5 rounded-2xl bg-surface-container text-on-surface font-bold text-sm hover:bg-surface-container-high transition-all">
+          Play Again
+        </button>
+        <a href="/dashboard" class="flex-1 py-3.5 rounded-2xl bg-primary text-on-primary font-bold text-sm shadow-md hover:brightness-105 transition-all inline-flex items-center justify-center">
+          ← Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+</main>
 {% endblock %}
 
 {% block scripts %}
-<style>
-.bagh-board-container {
-    max-width: 400px;
-    margin: 0 auto;
-    padding: 20px;
-    background: var(--gradient-card);
-    border-radius: var(--radius-xl);
-    border: 2px solid var(--border);
-    box-shadow: var(--shadow-lg);
-}
-.bagh-board { width: 100%; height: auto; cursor: pointer; }
-.board-line { stroke: #8B7355; stroke-width: 1.5; stroke-linecap: round; }
-.board-diag { stroke: #A0937D; stroke-width: 1; stroke-dasharray: 4,3; }
-.board-point {
-    fill: #F5EDD8; stroke: #8B7355; stroke-width: 1.5;
-    cursor: pointer; transition: all 0.2s ease;
-}
-.board-point:hover { fill: var(--primary-light); stroke: var(--primary); }
-.board-point.valid-move {
-    fill: var(--primary-light); stroke: var(--primary); stroke-width: 2;
-    animation: point-glow 1.2s ease-in-out infinite;
-}
-@keyframes point-glow {
-    0%, 100% { r: 10; opacity: 0.7; }
-    50% { r: 13; opacity: 1; }
-}
-.piece-tiger {
-    fill: var(--accent); stroke: var(--accent-dark); stroke-width: 2;
-    cursor: default; filter: drop-shadow(0 2px 4px rgba(184,50,39,0.4));
-}
-.piece-goat {
-    fill: var(--secondary); stroke: var(--secondary-dark); stroke-width: 2;
-    cursor: pointer; filter: drop-shadow(0 2px 4px rgba(58,110,74,0.3));
-    transition: all 0.3s ease;
-}
-.piece-goat.selected {
-    stroke: var(--primary); stroke-width: 3;
-    filter: drop-shadow(0 0 8px rgba(200,150,62,0.6));
-}
-.piece-label { font-size: 18px; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
-.bagh-overlay {
-    position: fixed; inset: 0; background: rgba(31,42,26,0.7);
-    backdrop-filter: blur(12px); display: flex; align-items: center;
-    justify-content: center; z-index: 300;
-}
-.bagh-result-card {
-    background: var(--glass-bg); backdrop-filter: blur(24px);
-    border: 1.5px solid var(--glass-border); border-radius: var(--radius-xl);
-    padding: 40px; text-align: center; max-width: 400px; width: 90%;
-    box-shadow: var(--shadow-xl); animation: bounce-in 0.5s ease;
-}
-</style>
-
 <script>
 const DIFFICULTY = '{{ difficulty | default("easy") }}';
 const LANGUAGE = '{{ language | default("en") }}';
@@ -175,108 +226,30 @@ const BAGH_LOCALIZED = {
         phase2: 'चरण 2: बाघ को घेरने के लिए बकरियों को चलाएं',
         hintPlace: 'बकरी रखने के लिए चमकते बिंदु पर टैप करें।',
         hintMove: 'एक बकरी चुनें, फिर पास वाले बिंदु पर ले जाएं।',
-        initSpeak: 'खाली स्थानों पर बकरियों को रखें। बाघ को रोकें!',
-        allPlacedSpeak: 'सभी बकरियां रख दी गईं! अब बाघ को घेरने के लिए उन्हें आगे बढ़ाएं।',
-        tigerCaught: 'बाघ ने एक बकरी पकड़ ली!',
         wonTitle: 'आपने बाघ को घेर लिया!',
         lostTitle: 'इस बार बाघ जीत गया!',
         wonMsg: 'शानदार रणनीतिक सोच! आपका दिमाग बहुत तेज़ है।',
-        lostMsg: 'अच्छा प्रयास! बाघ को घेरने के लिए फिर से कोशिश करें।',
-        wonSpeak: 'बधाई हो! आपने बाघ को घेर लिया!',
-        lostSpeak: 'इस बार बाघ जीत गया। अच्छा प्रयास!',
-        statMoves: 'चालें',
-        statAvg: 'औसत',
-        statAcc: 'सटीकता'
-    },
-    mr: {
-        phase1: 'टप्पा 1: शेळ्या ठेवा',
-        phase2: 'टप्पा 2: वाघाला अडवण्यासाठी शेळ्या हलवा',
-        hintPlace: 'शेळी ठेवण्यासाठी चमकणाऱ्या बिंदूवर टॅप करा.',
-        hintMove: 'एका शेळीवर टॅप करा, मग जवळच्या बिंदूवर हलवा.',
-        initSpeak: 'रिकाम्या जागांवर शेळ्या ठेवा. वाघाला अडवा!',
-        allPlacedSpeak: 'सर्व शेळ्या ठेवल्या! आता वाघाला घेरण्यासाठी त्यांना हलवा.',
-        tigerCaught: 'वाघाने एक शेळी पकडली!',
-        wonTitle: 'तुम्ही वाघाला अडवले!',
-        lostTitle: 'या वेळी वाघ जिंकला!',
-        wonMsg: 'उत्कृष्ट रणनीती! तुमचा मेंदू खूप तीक्ष्ण आहे.',
-        lostMsg: 'छान प्रयत्न! वाघाला घेरण्यासाठी पुन्हा प्रयत्न करा.',
-        wonSpeak: 'अभिनंदन! तुम्ही वाघाला पकडले!',
-        lostSpeak: 'या वेळी वाघ जिंकला. छान प्रयत्न!',
-        statMoves: 'चाली',
-        statAvg: 'सरासरी',
-        statAcc: 'अचूकता'
+        lostMsg: 'अच्छा प्रयास! बाघ को घेरने के लिए फिर से कोशिश करें।'
     },
     as: {
         phase1: 'পৰ্যায় ১: ছাগলীসমূহ বহুৱাওক',
         phase2: 'পৰ্যায় ২: বাঘক ফান্দত পেলাবলৈ ছাগলী লৰচৰ কৰক',
         hintPlace: 'ছাগলী বহুৱাবলৈ উজলি থকা স্থানত স্পৰ্শ কৰক।',
         hintMove: 'এটা ছাগলীত স্পৰ্শ কৰক, তাৰ পিছত ওচৰৰ স্থানলৈ লৈ যাওক।',
-        initSpeak: 'খালী ঠাইত ছাগলী বহুৱাওক। বাঘক ভেট দিয়ক!',
-        allPlacedSpeak: 'সকলো ছাগলী বহুওৱা হ\'ল! এতিয়া বাঘক ফান্দত পেলাবলৈ আগবাঢ়ক।',
-        tigerCaught: 'বাঘটোৱে এটা ছাগলী ধৰিলে!',
         wonTitle: 'আপুনি বাঘটো ফান্দত পেলালে!',
         lostTitle: 'এইবাৰ বাঘটো জিকিল!',
         wonMsg: 'চমৎকাৰ কৌশলপূৰ্ণ চিন্তা! আপোনাৰ বুদ্ধি অতি তীক্ষ্ণ।',
-        lostMsg: 'ভাল চেষ্টা! বাঘক চাৰিওফালৰ পৰা ঘেৰিবলৈ আকৌ চেষ্টা কৰক।',
-        wonSpeak: 'অভিনন্দন! আপুনি বাঘটো ফান্দত পেলালে!',
-        lostSpeak: 'এইবাৰ বাঘটো জিকিল। ভাল চেষ্টা!',
-        statMoves: 'খোজ',
-        statAvg: 'গড়',
-        statAcc: 'শুদ্ধতা'
-    },
-    bn: {
-        phase1: 'পর্যায় ১: ছাগলগুলোকে বসান',
-        phase2: 'পর্যায় ২: বাঘকে আটকাতে ছাগলগুলোকে সরান',
-        hintPlace: 'ছাগল বসাতে উজ্জ্বল বিন্দুতে স্পর্শ করুন।',
-        hintMove: 'একটি ছাগল স্পর্শ করুন, তারপর পাশের বিন্দুতে নিয়ে যান।',
-        initSpeak: 'খালি স্থানে ছাগলগুলো বসান। বাঘকে আটকে দিন!',
-        allPlacedSpeak: 'সব ছাগল বসানো শেষ! এবার বাঘকে ফাঁদে ফেলতে এগুলোকে সরান।',
-        tigerCaught: 'বাঘ একটি ছাগল ধরে ফেলেছে!',
-        wonTitle: 'আপনি বাঘটিকে আটকে ফেলেছেন!',
-        lostTitle: 'এবার বাঘ জিতেছে!',
-        wonMsg: 'দুর্দান্ত কৌশলপূর্ণ চিন্তা! আপনার বুদ্ধি বেশ প্রখর।',
-        lostMsg: 'ভালো চেষ্টা! বাঘকে ঘেরার জন্য আবার চেষ্টা করুন।',
-        wonSpeak: 'অভিনন্দন! আপনি বাঘটিকে ফাঁদে ফেলেছেন!',
-        lostSpeak: 'এবার বাঘ জিতেছে। ভালো চেষ্টা!',
-        statMoves: 'চাল',
-        statAvg: 'গড়',
-        statAcc: 'সঠিকতা'
-    },
-    mni: {
-        phase1: 'ফেজ ১: য়েলসি থম্বিয়ু',
-        phase2: 'ফেজ ২: শাওরোইবু ফাবগীদমক য়েলসি চংশিন্বিয়ু',
-        hintPlace: 'য়েল থম্বগীদমক ঙাল্লিবা মফমদা নম্মু।',
-        hintMove: 'য়েল অমা খনগৎলগা নক্নবা মফমদা চংশিন্বিয়ু।',
-        initSpeak: 'অহাংবা মফমদা য়েলসি থম্বিয়ু। শাওরোইবু থিংগদবনি!',
-        allPlacedSpeak: 'য়েল পুম্নমক থমখ্রে! হৌজিক শাওরোইবু কোনশিল্লু।',
-        tigerCaught: 'শাওরোইনা য়েল অমা ফারে!',
-        wonTitle: 'অদোমনা শাওরোইবু ফারে!',
-        lostTitle: 'হন্দক্কীদি শাওরোইনা ঙম্লে!',
-        wonMsg: 'অখন্নবা ৱাখল্লোন! অদোমগী ৱাখল য়াম্না হৈ।',
-        lostMsg: 'ফবা হোৎনবনি! শাওরোইবু কোনশিন্নবা অমুক্কা হোৎনৌ।',
-        wonSpeak: 'নুংঙাইবা ফাওই! অদোমনা শাওরোইবু ফারে!',
-        lostSpeak: 'অমুক্কা হোৎনৌ। হন্দক্কীদি শাওরোইনা ঙম্লে।',
-        statMoves: 'খোজ',
-        statAvg: 'চাংচৎ',
-        statAcc: 'চুম্বা'
+        lostMsg: 'ভাল চেষ্টা! বাঘক চাৰিওফালৰ পৰা ঘেৰিবলৈ আকৌ চেষ্টা কৰক।'
     },
     en: {
         phase1: 'Phase 1: Place your goats',
         phase2: 'Phase 2: Move your goats to trap the tiger',
         hintPlace: 'Tap a glowing intersection to place a goat.',
         hintMove: 'Tap a goat, then tap an adjacent point to move.',
-        initSpeak: 'Place your goats on the empty spots. Block the tiger!',
-        allPlacedSpeak: 'All goats placed! Now move them to trap the tiger.',
-        tigerCaught: 'Tiger caught a goat!',
         wonTitle: 'You trapped the tiger!',
         lostTitle: 'Tiger wins this time!',
         wonMsg: 'Excellent strategic thinking! Your brain is sharp.',
-        lostMsg: 'Good effort! Try again to surround the tiger.',
-        wonSpeak: 'Congratulations! You trapped the tiger!',
-        lostSpeak: 'The tiger won this time. Good effort!',
-        statMoves: 'moves',
-        statAvg: 's avg',
-        statAcc: '% accuracy'
+        lostMsg: 'Good effort! Try again to surround the tiger.'
     }
 };
 
@@ -294,202 +267,209 @@ function init() {
     
     const bt = getBaghTxt();
     const pb = document.getElementById('phase-badge');
-    if (pb) { pb.textContent = bt.phase1; pb.className = 'badge badge-green'; }
+    if (pb) pb.textContent = bt.phase1;
     const ht = document.getElementById('hint-text');
     if (ht) ht.textContent = bt.hintPlace;
     
-    draw(); updateUI();
-    timerSec = 0;
-    if (timerInt) clearInterval(timerInt);
-    timerInt = setInterval(() => { timerSec++; document.getElementById('timer').textContent = fmt(timerSec); }, 1000);
-    speakText(bt.initSpeak);
+    document.getElementById('game-over-overlay').classList.add('hidden');
+    
+    updateStats();
+    draw();
+    startTimer();
+}
+
+function pos(p) {
+    return { x: PAD + (p%GRID)*CELL, y: PAD + Math.floor(p/GRID)*CELL };
 }
 
 function draw() {
     const svg = document.getElementById('bagh-board');
+    if (!svg) return;
     let h = '';
     
-    // Grid lines
+    // Grid Lines
     for (let i = 0; i < GRID; i++) {
-        h += `<line class="board-line" x1="${PAD}" y1="${PAD+i*CELL}" x2="${PAD+(GRID-1)*CELL}" y2="${PAD+i*CELL}"/>`;
-        h += `<line class="board-line" x1="${PAD+i*CELL}" y1="${PAD}" x2="${PAD+i*CELL}" y2="${PAD+(GRID-1)*CELL}"/>`;
+        const y = PAD + i * CELL;
+        h += `<line x1="${PAD}" y1="${y}" x2="${PAD+BSIZE}" y2="${y}" class="board-line"/>`;
+        const x = PAD + i * CELL;
+        h += `<line x1="${x}" y1="${PAD}" x2="${x}" y2="${PAD+BSIZE}" class="board-line"/>`;
     }
     
     // Diagonals
-    for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
-        if ((r+c)%2===0) {
-            const x = PAD+c*CELL, y = PAD+r*CELL;
-            if (r>0&&c>0) h += `<line class="board-diag" x1="${x}" y1="${y}" x2="${x-CELL}" y2="${y-CELL}"/>`;
-            if (r>0&&c<GRID-1) h += `<line class="board-diag" x1="${x}" y1="${y}" x2="${x+CELL}" y2="${y-CELL}"/>`;
-        }
-    }
+    h += `<line x1="${PAD}" y1="${PAD}" x2="${PAD+BSIZE}" y2="${PAD+BSIZE}" class="board-diag"/>`;
+    h += `<line x1="${PAD+BSIZE}" y1="${PAD}" x2="${PAD}" y2="${PAD+BSIZE}" class="board-diag"/>`;
+    h += `<line x1="${PAD+BSIZE/2}" y1="${PAD}" x2="${PAD+BSIZE}" y2="${PAD+BSIZE/2}" class="board-diag"/>`;
+    h += `<line x1="${PAD+BSIZE/2}" y1="${PAD}" x2="${PAD}" y2="${PAD+BSIZE/2}" class="board-diag"/>`;
+    h += `<line x1="${PAD+BSIZE/2}" y1="${PAD+BSIZE}" x2="${PAD+BSIZE}" y2="${PAD+BSIZE/2}" class="board-diag"/>`;
+    h += `<line x1="${PAD+BSIZE/2}" y1="${PAD+BSIZE}" x2="${PAD}" y2="${PAD+BSIZE/2}" class="board-diag"/>`;
     
-    const vp = validPlayer();
-    
-    // Points
-    for (let p = 0; p < TOTAL; p++) {
-        const x = PAD+(p%GRID)*CELL, y = PAD+Math.floor(p/GRID)*CELL;
-        const vc = (vp.includes(p) && CFG.hints) ? 'valid-move' : '';
-        h += `<circle class="board-point ${vc}" cx="${x}" cy="${y}" r="10" onclick="click_(${p})"/>`;
-    }
-    
-    // Pieces
-    for (let p = 0; p < TOTAL; p++) {
-        const x = PAD+(p%GRID)*CELL, y = PAD+Math.floor(p/GRID)*CELL;
-        if (board[p]==='tiger') {
-            h += `<circle class="piece-tiger" cx="${x}" cy="${y}" r="16"/>`;
-            h += `<text class="piece-label" x="${x}" y="${y}">🐯</text>`;
-        } else if (board[p]==='goat') {
-            const sc = selGoat===p ? 'selected' : '';
-            h += `<circle class="piece-goat ${sc}" cx="${x}" cy="${y}" r="14" onclick="click_(${p})"/>`;
-            h += `<text class="piece-label" x="${x}" y="${y}">🐐</text>`;
+    // Points & Pieces
+    const valids = validPlayer();
+    for (let i = 0; i < TOTAL; i++) {
+        const {x, y} = pos(i);
+        const isV = valids.includes(i);
+        const pClass = isV ? 'board-point valid-move' : 'board-point';
+        const r = isV ? 11 : 7;
+        
+        h += `<circle cx="${x}" cy="${y}" r="${r}" class="${pClass}" onclick="handleClick(${i})"/>`;
+        
+        if (board[i] === 'tiger') {
+            h += `<circle cx="${x}" cy="${y}" r="17" class="piece-tiger"/>`;
+            h += `<text x="${x}" y="${y}" class="piece-label">🐅</text>`;
+        } else if (board[i] === 'goat') {
+            const isSel = selGoat === i;
+            h += `<circle cx="${x}" cy="${y}" r="15" class="piece-goat ${isSel?'selected':''}" onclick="handleClick(${i})"/>`;
+            h += `<text x="${x}" y="${y}" class="piece-label" onclick="handleClick(${i})">🐐</text>`;
         }
     }
     
     svg.innerHTML = h;
 }
 
-function click_(p) {
+function handleClick(p) {
     if (over) return;
-    const bt = getBaghTxt();
+    dTimes.push((Date.now() - lastMove)/1000);
+    lastMove = Date.now();
     
     if (phase === 'place') {
-        if (board[p] !== null) return;
-        dTimes.push(Date.now() - lastMove); lastMove = Date.now();
-        board[p] = 'goat'; goatsToPlace--; goatsOnBoard++; moveCount++;
-        
-        if (goatsToPlace === 0) {
-            phase = 'move';
-            document.getElementById('phase-badge').textContent = bt.phase2;
-            document.getElementById('phase-badge').className = 'badge badge-forest';
-            document.getElementById('hint-text').textContent = bt.hintMove;
-            speakText(bt.allPlacedSpeak);
+        if (board[p] === null) {
+            board[p] = 'goat';
+            goatsToPlace--;
+            goatsOnBoard++;
+            moveCount++;
+            updateStats();
+            
+            if (goatsToPlace === 0) {
+                phase = 'move';
+                const bt = getBaghTxt();
+                document.getElementById('phase-badge').textContent = bt.phase2;
+                document.getElementById('hint-text').textContent = bt.hintMove;
+            }
+            
+            draw();
+            setTimeout(tigerTurn, 500);
         }
-        draw(); updateUI();
-        setTimeout(aiMove, 600);
     } else {
-        if (board[p] === 'goat') { selGoat = p; draw(); return; }
-        if (selGoat !== null && board[p] === null) {
-            const vm = adj(selGoat).filter(a => board[a]===null);
-            if (vm.includes(p)) {
-                dTimes.push(Date.now() - lastMove); lastMove = Date.now();
-                board[selGoat] = null; board[p] = 'goat'; selGoat = null; moveCount++;
-                draw(); updateUI();
-                setTimeout(aiMove, 600);
+        // Move phase
+        if (board[p] === 'goat') {
+            selGoat = (selGoat === p) ? null : p;
+            draw();
+        } else if (selGoat !== null && board[p] === null) {
+            if (adj(selGoat).includes(p)) {
+                board[p] = 'goat';
+                board[selGoat] = null;
+                selGoat = null;
+                moveCount++;
+                updateStats();
+                draw();
+                setTimeout(tigerTurn, 500);
             }
         }
     }
 }
 
-function aiMove() {
+function tigerTurn() {
     if (over) return;
-    const ts = tigers();
-    const bt = getBaghTxt();
+    const tList = tigers();
     
-    // Capture first
-    for (const t of ts) {
-        const c = captures(t);
-        if (c.length) {
-            const m = c[Math.floor(Math.random()*c.length)];
-            board[t] = null; board[m.to] = 'tiger'; board[m.cap] = null;
-            goatsOnBoard--; goatsEaten++;
-            speakText(bt.tigerCaught);
-            draw(); updateUI(); checkEnd(); return;
+    // Check if tigers are trapped
+    let anyMove = false;
+    for (const t of tList) {
+        if (tigerMoves(t).length > 0) { anyMove = true; break; }
+    }
+    
+    if (!anyMove) {
+        endBagh(true);
+        return;
+    }
+    
+    // Prefer captures
+    let allCaps = [];
+    for (const t of tList) {
+        captures(t).forEach(c => allCaps.push({from: t, to: c.to, cap: c.cap}));
+    }
+    
+    if (allCaps.length > 0) {
+        const choice = allCaps[Math.floor(Math.random()*allCaps.length)];
+        board[choice.to] = 'tiger';
+        board[choice.from] = null;
+        board[choice.cap] = null;
+        goatsOnBoard--;
+        goatsEaten++;
+        updateStats();
+        
+        if (goatsEaten >= CFG.maxEat) {
+            draw();
+            endBagh(false);
+            return;
+        }
+    } else {
+        // Normal move
+        let allMoves = [];
+        for (const t of tList) {
+            tigerMoves(t).forEach(m => allMoves.push({from: t, to: m.to}));
+        }
+        if (allMoves.length > 0) {
+            const choice = allMoves[Math.floor(Math.random()*allMoves.length)];
+            board[choice.to] = 'tiger';
+            board[choice.from] = null;
         }
     }
     
-    // Move towards center
-    const st = [...ts].sort(() => Math.random()-0.5);
-    for (const t of st) {
-        const moves = adj(t).filter(a => board[a]===null);
-        if (moves.length) {
-            moves.sort((a,b) => {
-                const da = Math.abs(Math.floor(a/5)-2)+Math.abs(a%5-2);
-                const db = Math.abs(Math.floor(b/5)-2)+Math.abs(b%5-2);
-                return da-db;
-            });
-            board[t] = null; board[moves[0]] = 'tiger';
-            draw(); updateUI(); checkEnd(); return;
-        }
-    }
-    
-    endGame(true); // Tiger stuck = player wins
+    draw();
 }
 
-function checkEnd() {
-    if (goatsEaten >= CFG.maxEat) { endGame(false); return; }
-    const ts = tigers();
-    if (ts.length && ts.every(t => tigerMoves(t).length === 0)) endGame(true);
-}
-
-function endGame(won) {
-    over = true; clearInterval(timerInt);
-    document.getElementById('game-over-overlay').style.display = 'flex';
-    
-    const bt = getBaghTxt();
-    const avgDT = dTimes.length ? Math.round(dTimes.reduce((a,b)=>a+b,0)/dTimes.length/100)/10 : 0;
-    const acc = moveCount ? Math.round((moveCount-goatsEaten)/moveCount*100) : 0;
-    
-    document.getElementById('result-icon').textContent = won ? '🏆' : '🐯';
-    document.getElementById('result-title').textContent = won ? bt.wonTitle : bt.lostTitle;
-    document.getElementById('result-msg').textContent = won ? bt.wonMsg : bt.lostMsg;
-    
-    document.getElementById('result-stats').innerHTML = `
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="game-stat">🦶 ${moveCount} ${bt.statMoves}</div>
-            <div class="game-stat">⏱️ ${fmt(timerSec)}</div>
-            <div class="game-stat">🧠 ${avgDT}${bt.statAvg}</div>
-            <div class="game-stat">🎯 ${acc}${bt.statAcc}</div>
-        </div>
-    `;
-    
-    speakText(won ? bt.wonSpeak : bt.lostSpeak);
-    
-    fetch('/api/game-complete', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ game_type: 'bagh-baak', correct: won?1:0, total: 1, domain: 'Strategy',
-            metrics: { moves: moveCount, goats_eaten: goatsEaten, avg_dt: avgDT, accuracy: acc, time: timerSec, difficulty: DIFFICULTY }
-        })
-    }).catch(()=>{});
-}
-
-function updateUI() {
-    document.getElementById('goats-left').textContent = goatsToPlace > 0 ? goatsToPlace : goatsOnBoard;
+function updateStats() {
+    document.getElementById('goats-left').textContent = goatsToPlace;
+    document.getElementById('goats-board').textContent = goatsOnBoard;
     document.getElementById('goats-eaten').textContent = goatsEaten;
     document.getElementById('move-count').textContent = moveCount;
 }
 
-function fmt(s) { return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`; }
-
-function speakText(text) {
-    const useLang = LANGUAGE || 'en';
-    fetch('/api/tts/speak', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text: text, lang: useLang})
-    }).then(r => {
-        if (!r.ok) throw new Error('TTS failed');
-        return r.blob();
-    }).then(blob => {
-        const a = new Audio(URL.createObjectURL(blob));
-        a.play().catch(() => browserSpeakBagh(text));
-    }).catch(() => browserSpeakBagh(text));
+function startTimer() {
+    if (timerInt) clearInterval(timerInt);
+    timerSec = 0;
+    timerInt = setInterval(() => {
+        timerSec++;
+        const m = Math.floor(timerSec/60), s = timerSec%60;
+        document.getElementById('timer').textContent = `${m}:${s<10?'0':''}${s}`;
+    }, 1000);
 }
 
-function browserSpeakBagh(text) {
+function endBagh(won) {
+    over = true;
+    if (timerInt) clearInterval(timerInt);
+    const bt = getBaghTxt();
+    
+    document.getElementById('result-icon').textContent = won ? '🌟' : '🐅';
+    document.getElementById('result-title').textContent = won ? bt.wonTitle : bt.lostTitle;
+    document.getElementById('result-msg').textContent = won ? bt.wonMsg : bt.lostMsg;
+    document.getElementById('result-stats').textContent = `${moveCount} moves • ${timerSec} seconds elapsed`;
+    
+    document.getElementById('game-over-overlay').classList.remove('hidden');
+    
+    fetch('/api/game-complete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            game_type: 'bagh',
+            correct: won ? CFG.goats : Math.max(1, CFG.goats - goatsEaten),
+            total: CFG.goats,
+            domain: 'Executive'
+        })
+    }).catch(() => {});
+}
+
+function readRulesAloud() {
+    const text = document.getElementById('hint-text').textContent;
     if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.8;
-        const bcp47 = LANGUAGE==='hi'?'hi-IN':LANGUAGE==='mr'?'mr-IN':LANGUAGE==='as'?'bn-IN':LANGUAGE==='bn'?'bn-IN':LANGUAGE==='mni'?'bn-IN':'en-IN';
-        u.lang = bcp47;
-        const voices = speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
-        if (match) u.voice = match;
-        speechSynthesis.speak(u);
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance("Tiger Hunt Strategy Game. Place your goats to surround the tigers. Don't let them jump!");
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
     }
 }
 
-init();
+window.addEventListener('load', init);
 </script>
 {% endblock %}

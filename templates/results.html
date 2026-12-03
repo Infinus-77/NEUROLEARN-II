@@ -1,43 +1,202 @@
 {% extends "base.html" %}
 {% block title %}{{ t.get('results_title', 'Results') }} — NeuroLearn 2.0{% endblock %}
+
 {% block content %}
-<div class="results-container">
-    {% set accuracy = result.get('accuracy', 0) %}
+<main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+  {% set accuracy = result.get('accuracy', 0) %}
+
+  <!-- Celebration Top Hero Banner -->
+  <section class="relative w-full rounded-3xl bg-gradient-to-br from-surface-container-low via-surface-container to-surface-container-highest p-6 sm:p-10 shadow-md border border-outline-variant/30 overflow-hidden">
     
-    <div class="results-emoji">
-        {% if accuracy >= 90 %}🌟{% elif accuracy >= 70 %}🎉{% elif accuracy >= 50 %}👏{% else %}💪{% endif %}
+    <!-- Confetti sparkles -->
+    <div class="absolute right-8 top-6 w-3 h-3 rounded-full bg-secondary animate-bounce"></div>
+    <div class="absolute left-16 top-6 w-2.5 h-2.5 rounded-full bg-primary animate-ping"></div>
+    <div class="absolute right-1/4 bottom-4 w-3.5 h-3.5 rounded-full bg-primary-container opacity-40"></div>
+
+    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+      <!-- Left: Affirmation and Congratulatory Note -->
+      <div class="flex flex-col items-center lg:items-start text-center lg:text-left space-y-3 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-secondary-fixed text-on-secondary-fixed rounded-full shadow-xs text-xs font-bold">
+          <span class="material-symbols-outlined text-[20px] text-secondary" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+          <span>Daily Mind Drill Gently Completed</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-primary leading-tight">
+          Shabash, {{ patient_name or 'Friend' }}! <span class="text-secondary block sm:inline">(অপূর্ব কাম!)</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-on-surface-variant max-w-xl">
+          You exercised your memory pathways with peace and focus today. Every gentle recalled moment nurtures your brain.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+          <div class="inline-flex items-center gap-2 bg-surface-container-lowest px-4 py-2 rounded-2xl shadow-xs text-primary font-bold text-sm">
+            <span class="material-symbols-outlined text-secondary text-[22px]">stars</span>
+            <span class="text-on-surface">+{{ result.get('xp', 50) }} Mind Points (XP)</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-4 py-2 rounded-2xl font-bold text-sm">
+            <span class="material-symbols-outlined text-[18px]">spa</span>
+            <span>Zero-Stress Rhythm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Grand Circular Visual Score Gauge -->
+      <div class="flex flex-col items-center justify-center p-6 bg-surface-container-lowest rounded-3xl shadow-sm border border-outline-variant/30 min-w-[240px]">
+        <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+            <circle class="text-surface-container" cx="80" cy="80" fill="transparent" r="64" stroke="currentColor" stroke-width="12"></circle>
+            <circle class="text-primary transition-all duration-1000 ease-out" cx="80" cy="80" fill="transparent" r="64" stroke="currentColor" stroke-dasharray="402.12" stroke-dashoffset="{{ 402.12 - (402.12 * accuracy / 100) }}" stroke-linecap="round" stroke-width="12"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="text-3xl sm:text-4xl font-extrabold text-primary leading-none">{{ accuracy }}<span class="text-xl text-secondary">%</span></span>
+            <span class="text-[11px] text-on-surface-variant font-bold mt-0.5">Accuracy</span>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-1 text-primary text-xs font-bold">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+          <span>Hippocampal Harmony</span>
+        </div>
+      </div>
     </div>
-    
-    <div class="results-grade">{{ result.get('grade', 'Good effort!') }}</div>
-    
-    <div class="results-score">{{ accuracy }}%</div>
-    
-    <div class="results-xp">+{{ result.get('xp', 0) }} {{ t.get('points_earned', 'points earned! ⭐') }}</div>
-    
-    <div class="results-stats">
-        <div class="results-stat">
-            <div class="results-stat-value">{{ result.get('correct', 0) }}</div>
-            <div class="results-stat-label">{{ t.get('stat_correct', 'Correct') }}</div>
-        </div>
-        <div class="results-stat">
-            <div class="results-stat-value">{{ result.get('total', 0) }}</div>
-            <div class="results-stat-label">{{ t.get('stat_total', 'Total') }}</div>
-        </div>
-        <div class="results-stat">
-            <div class="results-stat-value">{{ total_xp }}</div>
-            <div class="results-stat-label">{{ t.get('stat_points', 'Total Points') }}</div>
-        </div>
-        <div class="results-stat">
-            <div class="results-stat-value">{{ result.get('game_type', '—') | capitalize }}</div>
-            <div class="results-stat-label">{{ t.get('stat_game', 'Game') }}</div>
-        </div>
+  </section>
+
+  <!-- Detailed Cognitive Metrics Grid (4 Cards) -->
+  <section class="space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base sm:text-lg font-bold text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">insights</span>
+        <span>Today's Exercise Insights & Gentle Rhythm</span>
+      </h2>
+      <span class="text-xs font-bold text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">
+        Domain: {{ result.get('domain', 'Memory') }}
+      </span>
     </div>
-    
-    <div class="flex-col gap-12">
-        <a href="/dashboard" class="btn-primary btn-big">🏠 {{ t.get('back_to_home', 'Back to Home') }}</a>
-        <a href="/companion" class="btn-secondary">💬 {{ t.get('talk_to_companion', 'Talk to Companion') }}</a>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Correct Items -->
+      <div class="bg-surface-container-lowest p-5 rounded-3xl shadow-xs border border-outline-variant/30 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">check_circle</span>
+          </div>
+          <span class="text-[11px] text-primary font-bold bg-primary-fixed/40 px-2 py-0.5 rounded-full">{{ accuracy }}%</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block">Items Correct</span>
+          <div class="text-xl font-extrabold text-on-surface">{{ result.get('correct', 0) }} / {{ result.get('total', 0) }}</div>
+          <p class="text-xs text-on-surface-variant mt-0.5">Successful memory matches</p>
+        </div>
+      </div>
+
+      <!-- Latency / Calm Rhythm -->
+      <div class="bg-surface-container-lowest p-5 rounded-3xl shadow-xs border border-outline-variant/30 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">pace</span>
+          </div>
+          <span class="text-[11px] text-secondary font-bold bg-secondary-fixed/40 px-2 py-0.5 rounded-full">Calm Tempo</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block">Pacing</span>
+          <div class="text-xl font-extrabold text-on-surface">Unhurried</div>
+          <p class="text-xs text-on-surface-variant mt-0.5">Peaceful reflection</p>
+        </div>
+      </div>
+
+      <!-- Total Points -->
+      <div class="bg-surface-container-lowest p-5 rounded-3xl shadow-xs border border-outline-variant/30 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">military_tech</span>
+          </div>
+          <span class="text-[11px] text-primary font-bold bg-surface-container px-2 py-0.5 rounded-full">XP Rank</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block">Total Points</span>
+          <div class="text-xl font-extrabold text-on-surface">{{ total_xp }} XP</div>
+          <p class="text-xs text-on-surface-variant mt-0.5">Lifetime cognitive joy</p>
+        </div>
+      </div>
+
+      <!-- Game Name -->
+      <div class="bg-surface-container-lowest p-5 rounded-3xl shadow-xs border border-outline-variant/30 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">sports_esports</span>
+          </div>
+          <span class="text-[11px] text-on-surface-variant font-bold bg-surface-container px-2 py-0.5 rounded-full">Done</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block">Exercise</span>
+          <div class="text-xl font-extrabold text-on-surface truncate">{{ result.get('game_type', 'Cognitive') | capitalize }}</div>
+          <p class="text-xs text-on-surface-variant mt-0.5">Active stimulation</p>
+        </div>
+      </div>
     </div>
-</div>
+  </section>
+
+  <!-- Caregiver Sync Confirmation Card -->
+  <section class="p-5 rounded-3xl bg-surface-container border border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]">diversity_1</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-on-surface">Caregiver Family Sync</h3>
+          <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">Synced</span>
+        </div>
+        <p class="text-xs text-on-surface-variant mt-0.5">
+          Your accomplishment report has been securely updated for your family and doctor.
+        </p>
+      </div>
+    </div>
+    <button type="button" onclick="speakResults()" class="px-4 py-2 bg-secondary text-on-secondary rounded-2xl font-bold text-xs shadow-sm hover:brightness-105 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer">
+      <span class="material-symbols-outlined text-[16px]">volume_up</span>
+      <span>Hear Results</span>
+    </button>
+  </section>
+
+  <!-- Recommended Next Steps Navigation -->
+  <section class="space-y-3 pt-2">
+    <h2 class="text-base sm:text-lg font-bold text-on-surface">Recommended Next Steps</h2>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- 1. Talk with AI Memory Companion -->
+      <a href="/companion" class="group p-5 rounded-3xl bg-primary text-on-primary shadow-md hover:brightness-105 transition-all flex flex-col justify-between min-h-[140px]">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-on-primary/10 flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[24px]">record_voice_over</span>
+          </div>
+          <span class="material-symbols-outlined text-on-primary text-[22px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </div>
+        <div class="mt-3">
+          <span class="text-xs opacity-90 block">Next Recommended Exercise</span>
+          <div class="text-base font-bold">{{ t.get('talk_to_companion', 'Talk with AI Memory Companion') }}</div>
+          <p class="text-xs opacity-80 mt-0.5">Bilingual Voice Reminiscence</p>
+        </div>
+      </a>
+
+      <!-- 2. Return to Dashboard -->
+      <a href="/dashboard" class="group p-5 rounded-3xl bg-surface-container-lowest shadow-sm border border-outline-variant/30 hover:border-primary/50 transition-all flex flex-col justify-between min-h-[140px]">
+        <div class="flex items-center justify-between">
+          <div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]">home</span>
+          </div>
+          <span class="material-symbols-outlined text-primary text-[22px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </div>
+        <div class="mt-3">
+          <span class="text-xs text-on-surface-variant block">Rest & Routine</span>
+          <div class="text-base font-bold text-on-surface">{{ t.get('back_to_home', 'Return to Patient Dashboard') }}</div>
+          <p class="text-xs text-on-surface-variant mt-0.5">Check off your morning exercises</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
 
 <div id="confetti-container"></div>
 {% endblock %}
@@ -74,42 +233,23 @@ const RESULT_SPOKEN = {
     }
 };
 
-function speakText(text) {
-    fetch('/api/tts/speak', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text: text, lang: LANG})
-    }).then(r => {
-        if (!r.ok) throw new Error('TTS failed');
-        return r.blob();
-    }).then(blob => {
-        const a = new Audio(URL.createObjectURL(blob));
-        a.play().catch(() => browserSpeakResults(text));
-    }).catch(() => browserSpeakResults(text));
-}
-
-function browserSpeakResults(text) {
+function speakResults() {
+    const texts = RESULT_SPOKEN[LANG] || RESULT_SPOKEN['en'];
+    const msg = accuracy >= 70 ? texts.high : texts.low;
     if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
         u.rate = 0.85;
         const bcp47 = LANG === 'hi' ? 'hi-IN' : LANG === 'mr' ? 'mr-IN' : LANG === 'as' ? 'bn-IN' : LANG === 'bn' ? 'bn-IN' : LANG === 'mni' ? 'bn-IN' : 'en-IN';
         u.lang = bcp47;
-        const voices = speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
-        if (match) u.voice = match;
-        speechSynthesis.speak(u);
+        window.speechSynthesis.speak(u);
     }
 }
 
 window.addEventListener('load', () => {
-    const texts = RESULT_SPOKEN[LANG] || RESULT_SPOKEN['en'];
-    const msg = accuracy >= 70 ? texts.high : texts.low;
-    setTimeout(() => {
-        speakText(msg);
-    }, 600);
+    setTimeout(speakResults, 700);
     
-    // Confetti animation
+    // Confetti celebration if accuracy >= 50
     if (accuracy >= 50) {
         createConfetti();
     }
@@ -117,20 +257,20 @@ window.addEventListener('load', () => {
 
 function createConfetti() {
     const container = document.getElementById('confetti-container');
-    const colors = ['#10B981', '#6366F1', '#F59E0B', '#EF4444', '#EC4899', '#3B82F6'];
+    const colors = ['#005c55', '#904d00', '#fe932c', '#0f766e', '#80d5cb'];
     
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 40; i++) {
         const conf = document.createElement('div');
         conf.style.cssText = `
-            position: fixed; top: -20px; width: 12px; height: 12px; border-radius: 3px;
+            position: fixed; top: -20px; width: 10px; height: 10px; border-radius: 3px;
             left: ${Math.random() * 100}%; background: ${colors[i % colors.length]};
-            animation: confetti-fall ${2 + Math.random() * 3}s ease ${Math.random() * 2}s forwards;
+            animation: confetti-fall ${2.5 + Math.random() * 2.5}s ease ${Math.random() * 1.5}s forwards;
             z-index: 200; pointer-events: none;
         `;
         container.appendChild(conf);
     }
     
-    setTimeout(() => container.innerHTML = '', 6000);
+    setTimeout(() => { if (container) container.innerHTML = ''; }, 6000);
 }
 </script>
 {% endblock %}

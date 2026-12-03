@@ -2,7 +2,7 @@
 const CACHE_NAME = 'neurolearn-v2-cache-v1';
 const OFFLINE_URLS = [
     '/',
-    '/static/css/styles.css',
+    '/static/css/main.css',
     '/static/js/main.js',
     '/static/favicon.svg',
     '/manifest.json'

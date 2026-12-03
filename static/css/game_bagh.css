@@ -1,0 +1,77 @@
+/* ==========================================================================
+   NeuroLearn 2.0 — Bagh-Baak (Tiger Hunt) Board Game Stylesheet
+   Traditional Assamese grid lines, intersections, and tactile tokens
+   ========================================================================== */
+
+.board-line {
+  stroke: #8B7355;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.board-diag {
+  stroke: #A0937D;
+  stroke-width: 1.5;
+  stroke-dasharray: 4, 3;
+}
+
+.board-point {
+  fill: #F5EDD8;
+  stroke: #8B7355;
+  stroke-width: 2;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.board-point:hover {
+  fill: #9cf2e8;
+  stroke: #005c55;
+}
+
+.board-point.valid-move {
+  fill: #9cf2e8;
+  stroke: #005c55;
+  stroke-width: 2.5;
+  animation: point-glow 1.2s ease-in-out infinite;
+}
+
+@keyframes point-glow {
+  0%, 100% {
+    r: 10;
+    opacity: 0.8;
+  }
+  50% {
+    r: 13;
+    opacity: 1;
+  }
+}
+
+.piece-tiger {
+  fill: #a60419;
+  stroke: #68000d;
+  stroke-width: 2.5;
+  cursor: default;
+  filter: drop-shadow(0 2px 5px rgba(166, 4, 25, 0.4));
+}
+
+.piece-goat {
+  fill: #005c55;
+  stroke: #003732;
+  stroke-width: 2.5;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 5px rgba(0, 92, 85, 0.3));
+  transition: all 0.25s ease;
+}
+
+.piece-goat.selected {
+  stroke: #ffdcc3;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px rgba(254, 147, 44, 0.7));
+}
+
+.piece-label {
+  font-size: 18px;
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}

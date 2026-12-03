@@ -1,39 +1,78 @@
 {% extends "base.html" %}
 {% block title %}{{ t['nav_login'] }} — {{ t['app_title'] }}{% endblock %}
+
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <h1 class="auth-title">{{ t['welcome_back'] }}</h1>
-        <p class="auth-subtitle">{{ t['login_to_continue'] }}</p>
-        
-        {% if error %}
-        <div class="form-error">{{ error }}</div>
-        {% endif %}
-        
-        <form method="POST" action="/login">
-            <div class="form-group">
-                <label class="form-label">{{ t['email_address'] }}</label>
-                <input type="email" name="email" class="form-input" value="{{ email }}" placeholder="your@email.com" required>
-            </div>
-            <div class="form-group">
-                <label class="form-label">{{ t['password'] }}</label>
-                <input type="password" name="password" class="form-input" placeholder="••••••••" required>
-            </div>
-            <button type="submit" class="btn-primary btn-big">{{ t['nav_login'] }}</button>
-        </form>
-        
-        <div style="margin-top:24px; padding:16px; background:var(--primary-light); border-radius:var(--radius-md); border:2px solid var(--primary); text-align:center;">
-            <p style="font-size:16px; color:var(--text-secondary); margin-bottom:10px;">
-                👴 <strong>{{ t['are_you_patient'] }}</strong><br>{{ t['patient_invite_hint'] }}
-            </p>
-            <a href="/login-pin" style="display:inline-block; color:var(--primary); font-weight:800; font-size:17px; text-decoration:none;">
-                🔑 {{ t['pin_login'] }} →
-            </a>
-        </div>
-        
-        <p class="text-center mt-24 text-muted" style="font-size: 16px;">
-            {{ t['dont_have_account'] }} <a href="/signup">{{ t['signup_caregiver'] }}</a>
-        </p>
+<main class="w-full max-w-lg mx-auto px-4 py-8 sm:py-12 flex flex-col items-center">
+  <div class="w-full bg-surface-container-lowest rounded-3xl shadow-xl border border-outline-variant/30 p-6 sm:p-8 flex flex-col gap-6">
+    
+    <!-- Header with Icon -->
+    <div class="text-center flex flex-col items-center gap-2">
+      <div class="w-14 h-14 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary shadow-sm mb-1">
+        <span class="material-symbols-outlined text-[32px]">clinical_notes</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">{{ t['welcome_back'] }}</h1>
+      <p class="text-sm text-on-surface-variant">{{ t['login_to_continue'] }}</p>
     </div>
-</div>
+
+    {% if error %}
+    <div class="p-4 rounded-xl bg-error-container text-on-error-container font-semibold text-sm flex items-center gap-2 shadow-sm">
+      <span class="material-symbols-outlined text-[20px]">warning</span>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/login" class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[18px]">mail</span>
+          {{ t['email_address'] }}
+        </label>
+        <input type="email" name="email" value="{{ email }}" required placeholder="doctor@hospital.in / caregiver@care.in"
+               class="w-full h-12 px-4 rounded-2xl bg-surface-container-low text-on-surface placeholder:text-outline-variant border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary text-sm font-medium transition-all"
+               autofocus>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[18px]">lock</span>
+          {{ t['password'] }}
+        </label>
+        <input type="password" name="password" required placeholder="••••••••"
+               class="w-full h-12 px-4 rounded-2xl bg-surface-container-low text-on-surface placeholder:text-outline-variant border border-outline-variant/40 focus:outline-none focus:ring-2 focus:ring-primary text-sm font-medium transition-all">
+      </div>
+
+      <button type="submit" class="w-full mt-2 py-3.5 px-6 rounded-2xl bg-primary text-on-primary font-bold text-base shadow-md hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">login</span>
+        <span>{{ t['nav_login'] }}</span>
+      </button>
+    </form>
+
+    <!-- Patient Switch Box -->
+    <div class="p-4 rounded-2xl bg-secondary-fixed text-on-secondary-fixed flex flex-col items-center text-center gap-2 border border-secondary/20">
+      <div class="flex items-center gap-2 text-secondary font-bold text-sm">
+        <span class="material-symbols-outlined text-[22px]">elderly</span>
+        <span>{{ t['are_you_patient'] }}</span>
+      </div>
+      <p class="text-xs text-on-secondary-fixed">
+        {{ t['patient_invite_hint'] }}
+      </p>
+      <a href="/login-pin" class="mt-1 px-4 py-2 rounded-full bg-secondary text-on-secondary font-bold text-xs shadow-sm hover:brightness-105 transition-all inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">pin</span>
+        <span>{{ t['pin_login'] }} →</span>
+      </a>
+    </div>
+
+    <!-- Sign up footer -->
+    <div class="text-center text-xs sm:text-sm text-on-surface-variant flex flex-col gap-2">
+      <p>
+        {{ t['dont_have_account'] }}
+        <a href="/signup" class="text-primary font-bold hover:underline">{{ t['signup_caregiver'] }}</a>
+      </p>
+      <p>
+        Are you a medical professional?
+        <a href="/signup?role=doctor" class="text-secondary font-bold hover:underline">Register Doctor Portal</a>
+      </p>
+    </div>
+  </div>
+</main>
 {% endblock %}

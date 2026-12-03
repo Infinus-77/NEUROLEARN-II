@@ -1,0 +1,187 @@
+NEUROLEARN — PROJECT OVERVIEW
+Based on README.md (SIH26003 · Ministry of Development of North Eastern Region (MDoNER))
+Team: Syntax Syndicate | Smart India Hackathon 2026
+================================================================================
+
+1. PROBLEM STATEMENT
+--------------------------------------------------------------------------------
+Problem Statement ID: SIH26003 — Ministry of Development of North Eastern Region (MDoNER)
+
+Dementia is a growing concern among the elderly population in India, particularly
+in the North-East region. Existing digital and clinical solutions face major
+adoption and effectiveness gaps:
+- They are overly generic and lack cultural relevance to regional communities.
+- They are largely inaccessible to non-English-speaking elderly users.
+- Standard login mechanisms, complex user interfaces, and unadapted workflows
+  create barriers for elderly patients experiencing cognitive decline.
+- Caregivers and doctors often lack unified, real-time tools for continuous
+  cognitive tracking, personalized memory assistance, and emergency response.
+
+
+2. THE SOLUTION
+--------------------------------------------------------------------------------
+NeuroLearn is an AI-powered cognitive gaming and memory assistance platform
+designed specifically for elderly dementia patients in India, with a focus on
+North-East India. It combines culturally rooted therapeutic games, an AI
+reminiscence therapy companion, and real-time cognitive monitoring under a
+three-stakeholder model (Patient, Caregiver, and Doctor).
+
+A. Three-Stakeholder Model & Dementia-Friendly Access
+   - Patient: Cannot self-register; onboarded by a caregiver and logs in via a
+     4-digit PIN + 6-character patient code or a shareable invite link (no
+     email/password required). Uses large touch targets, simplified navigation,
+     daily exercise routines, XP points, and streak tracking.
+   - Caregiver: Registers via email/password; creates and manages patient
+     profiles (name, age, gender, region, language, dementia stage), generates
+     PINs/invite links, uploads family photos, maintains caregiver notes for
+     AI context, assigns doctors, and monitors cognitive trends and live GPS
+     location.
+   - Doctor: Registers via email/password; accesses a clinical dashboard with
+     patient cognitive trends, domain scores, game history, smart alerts, and
+     emailable cognitive health reports.
+
+B. Culturally Localized Cognitive Games & Adaptive Difficulty
+   - Mukh Chinibo (Face Recognition — Memory Domain): 5 gameplay modes (Name
+     Text, Relation, Image Grid, Lineup, Yes/No) using caregiver-uploaded family
+     photos, or culturally relevant NE Indian items, foods, and landmarks when
+     no photos are uploaded.
+   - Bihu Rang (Pattern Recall — Attention Domain): Sequential pattern memory
+     game using 6 SVG-rendered NE Indian cultural motifs (Gamosa, Kopou Orchid,
+     Elephant, Peacock, Bamboo, Fish) with progressive rounds.
+   - Bagh-Baak (Tiger Hunt — Strategy Domain): Traditional NE Indian strategy
+     board game (Tiger vs. Goats) rendered client-side with adaptive AI.
+   - Adaptive Difficulty & Scoring: Automatically adjusts difficulty (Easy,
+     Medium, Hard) based on average accuracy over the last 3 games (>=85% Hard,
+     >=60% Medium, <60% Easy) and awards XP (100–300 XP) and grades.
+
+C. AI Memory Companion & BM25 RAG Engine
+   - Reminiscence therapy chatbot (/companion) powered by Groq (LLaMA 3.3 70B,
+     Compound models) with OpenRouter fallback, maintaining the last 10
+     messages of conversation history.
+   - Grounded in a zero-dependency BM25 Retrieval-Augmented Generation (RAG)
+     engine indexing caregiver notes across 6 categories: Medication, Item
+     Location, Family, Daily Routine, Memory Anchor, and Doctor Prescription.
+   - Culturally aware responses referencing regional festivals, foods, and
+     landmarks in 2–3 gentle sentences with a follow-up question.
+
+D. Clinical Screening, Monitoring, Alerts & Emergency Response
+   - Mini-Cog Assessment: Onboarding screening combining a culturally resonant
+     3-word recall test (in 6 languages) and a clock drawing score (0–2) to
+     produce a 0–5 composite score and suggest dementia stage (MCI, Mild,
+     Moderate, or Severe).
+   - Cognitive Scoring & Reports: Tracks Memory, Attention, Executive, and
+     Strategy domains across the last 10 games per domain, computes first-half
+     vs. second-half trends, and generates emailable cognitive health reports
+     (/report) for doctors via Resend API.
+   - Smart Alert System: Automatically emails caregivers on significant score
+     shifts (Critical: <= -15% drop; Warning: <= -8% drop; Positive: >= +10%
+     improvement).
+   - Emergency SOS & Live Location: One-tap SOS emails caregiver and doctor with
+     real-time GPS coordinates and a Google Maps link; caregivers and doctors
+     view live locations on Leaflet.js + OpenStreetMap dashboards.
+
+E. Multilingual Localization, Speech & PWA Support
+   - Localized across 6 languages (English, Hindi, Marathi, Assamese, Bengali,
+     Manipuri/Meitei) with 1,200+ UI translation keys, localized games, Mini-Cog
+     words, routines, and AI/RAG support.
+   - Real-time audio/mpeg Text-to-Speech (TTS) streaming via Edge-TTS neural
+     voices with Google Translate TTS fallback.
+   - Progressive Web App (PWA) installable on mobile and desktop with offline
+     caching and push notification infrastructure.
+
+
+3. MITIGATION STRATEGIES
+--------------------------------------------------------------------------------
+Based on the architectural safeguards, fallbacks, and UX protections documented
+in README.md, NeuroLearn mitigates key operational, technical, and clinical
+risks through the following strategies:
+
+A. AI Availability, Rate-Limit & Parsing Reliability
+   - Dual-provider LLM routing: Primary Groq API with automatic OpenRouter
+     fallback.
+   - Exponential backoff retry logic (up to 5 retries) for transient failures.
+   - Automatic model rotation between groq/compound-mini and groq/compound on
+     HTTP 429 rate-limit errors.
+   - Deep JSON response cleaning in utils/ai_processor.py to prevent parsing
+     failures on structured game/assessment outputs.
+
+B. Linguistic, Literacy & Cultural Accessibility Barriers
+   - Strict single-language enforcement in AI Companion prompts so patients only
+     receive responses in their assigned regional language.
+   - Cross-language BM25 synonym expansion and transliteration mapping across
+     all 6 languages (e.g., "chashma" -> "glasses" -> Hindi/Assamese equivalents)
+     so caregiver notes in one language/script match patient queries in another.
+   - Phonetic voice fallback: Assamese and Manipuri map to Bengali neural
+     voices (bn-BD-NabanitaNeural / bn-BD-PradeepNeural) for natural Eastern
+     Indic pronunciation, with Google Translate TTS (180-char chunking) as a
+     secondary TTS fallback.
+   - Conversational empathy rule: The AI Companion never tells the patient
+     "you already told me that," preventing frustration or embarrassment from
+     short-term memory loss.
+   - Cultural fallback content in Mukh Chinibo when caregivers have not yet
+     uploaded personal family photos.
+
+C. Patient Usability & Onboarding Friction
+   - Eliminates complex credential entry for elderly patients by restricting
+     self-registration to caregivers/doctors and authenticating patients via
+     4-digit PIN + patient code or caregiver-generated invite links.
+   - Language is auto-synchronized from the patient profile (via Flask
+     @app.before_request hook, session, query param, or cookie) so patients do
+     not need to configure settings manually.
+
+D. Storage, Database & Notification Resilience
+   - Dual Firebase backend support (Firebase Realtime Database or Firestore
+     REST API depending on environment configuration).
+   - Image upload fallback: Uses Cloudinary cloud storage with local disk
+     storage (static/uploads/) as fallback.
+   - RAG persistence backup: Stores caregiver notes in Firebase with local
+     per-patient JSON backups in data/rag/.
+   - Resilient SOS email resolution: Checks the patient document, invite
+     records, and linked caregiver records so emergency alerts still reach
+     contacts if one reference path is incomplete.
+
+E. Connectivity & Emergency Response Delays
+   - PWA Service Worker (sw.js) uses a network-first strategy with cached HTML
+     shell fallback for intermittent connectivity.
+   - Automated threshold-based email alerts (<= -8% warning, <= -15% critical)
+     ensure caregivers are proactively notified of cognitive decline without
+     needing to check dashboards daily.
+   - One-tap SOS with Geolocation API + Google Maps link speeds up response
+     if a patient becomes disoriented or lost.
+
+
+4. SCOPE
+--------------------------------------------------------------------------------
+A. Target Users & Stakeholders
+   - Elderly dementia patients across MCI, Mild, Moderate, and Severe stages.
+   - Family/primary caregivers managing daily care, photos, notes, and safety.
+   - Assigned doctors reviewing clinical cognitive trends and reports.
+
+B. Geographic & Linguistic Scope
+   - Tailored for elderly care in India, specifically focused on North-East
+     India (SIH26003 / MDoNER).
+   - Supports 6 languages: English (en), Hindi (hi), Marathi (mr), Assamese
+     (as), Bengali (bn), and Manipuri/Meitei (mni).
+
+C. Functional Scope
+   - Role-based authentication (email/password for caregivers & doctors; PIN /
+     invite link for patients) and patient-caregiver-doctor linking.
+   - Onboarding Mini-Cog cognitive assessment.
+   - Three cognitive games covering Memory, Attention, and Strategy domains,
+     with adaptive difficulty, XP, streaks, and daily routines.
+   - Personalized AI reminiscence therapy companion backed by BM25 RAG over
+     6 categories of caregiver notes.
+   - Cognitive domain scoring (Memory, Attention, Executive, Strategy), trend
+     analytics, automated smart alerts, and emailable clinical reports.
+   - Real-time GPS location tracking, one-tap SOS alerts, multilingual TTS,
+     and installable PWA capabilities.
+
+D. Technical & Deployment Scope
+   - Backend: Python 3.11+, Flask 3.0, Gunicorn.
+   - Frontend: HTML5, Tailwind CSS (CDN with Stitch design system), Vanilla JS,
+     Leaflet.js + OpenStreetMap.
+   - External Services: Firebase (RTDB/Firestore), Groq & OpenRouter APIs,
+     Edge-TTS & Google TTS, Resend API, Cloudinary.
+   - Deployment: Configured for Render (render.yaml), Heroku (Procfile), and
+     local development (http://localhost:8000).
+

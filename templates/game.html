@@ -1,34 +1,120 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Pattern Recall' if game_type == 'pattern' else 'Who Is This?' }} — NeuroLearn 2.0{% endblock %}
+{% block title %}{{ 'Cultural Pattern Recall' if game_type == 'pattern' else 'Face & Memory Recognition' }} — NeuroLearn 2.0{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="game-container">
-    <div class="game-header">
-        <h1 class="game-title" id="game-title">{{ t.get('loading_game', 'Loading game...') }}</h1>
-        <p class="game-instruction" id="game-instruction"></p>
-        <button class="btn-tts-hero mt-16" onclick="readInstruction()" style="font-size:14px; padding:8px 16px;">
-            <i class="fas fa-volume-up"></i> {{ t.get('btn_read_aloud', 'Read Aloud') }}
-        </button>
+<main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+  <!-- Reassuring Greeting & Patient Anchor Strip -->
+  <section class="w-full bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary shadow-inner shrink-0">
+        <span class="material-symbols-outlined text-[32px]">
+          {% if game_type == 'pattern' %}palette{% else %}favorite{% endif %}
+        </span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap mb-0.5">
+          <span class="text-xs font-bold text-primary uppercase tracking-wider">{{ patient_name }} • Daily Exercise</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-secondary-fixed text-on-secondary-fixed">
+            Gentle Pace
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-on-surface" id="game-title">
+          {{ t.get('loading_game', 'Loading game...') }}
+        </h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant" id="game-instruction">
+          Please take your time. There is no time pressure.
+        </p>
+      </div>
     </div>
 
-    <div class="game-stats">
-        <div class="game-stat"><span>❤️</span> <span id="hearts">5</span></div>
-        <div class="game-stat"><span>🔥</span> <span id="streak">0</span></div>
-        <div class="game-stat"><span>✅</span> <span id="progress">0/0</span></div>
-        <div class="game-stat"><span>⭐</span> <span id="score">0</span></div>
-    </div>
-
-    <div class="game-area" id="game-area">
-        <div class="loading-spinner"></div>
-        <p class="loading-text">{{ t.get('loading_game', 'Loading game...') }}</p>
-    </div>
-
-    <!-- Voice Control -->
-    <button class="voice-btn" id="voice-btn" onclick="toggleVoice()" title="{{ t.get('speak_answer_prompt', 'Speak your answer') }}" style="display:none;">
-        <i class="fas fa-microphone"></i>
+    <!-- Audio Read Aloud Action -->
+    <button type="button" onclick="readInstruction()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim transition-all shadow-sm font-bold text-sm shrink-0 cursor-pointer active:scale-95">
+      <span class="material-symbols-outlined text-[22px]">volume_up</span>
+      <span>{{ t.get('btn_read_aloud', 'Read Aloud') }}</span>
     </button>
-    <p class="text-center text-muted" id="voice-label" style="font-size:14px; display:none;">{{ t.get('speak_answer_prompt', 'Tap to speak your answer') }}</p>
-    <div id="speech-feedback" style="display:none; margin:12px auto 0; max-width:380px; padding:10px 18px; border-radius:14px; font-size:15px; font-weight:600; text-align:center; transition:all 0.3s ease;"></div>
-</div>
+  </section>
+
+  <!-- Real-time HUD Status & Mind Rhythm Bar -->
+  <section class="w-full bg-surface-container-low rounded-3xl p-4 sm:p-5 border border-outline-variant/20 shadow-sm">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- Hearts / Tries -->
+      <div class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-primary-fixed/40 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-[22px]">favorite</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Peaceful Tries</div>
+          <div class="text-lg font-bold text-primary flex items-center gap-1">
+            <span id="hearts">5</span>
+            <span class="text-xs font-normal text-on-surface-variant">/ 5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
+          <span class="material-symbols-outlined text-[22px]">local_fire_department</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Mind Streak</div>
+          <div class="text-lg font-bold text-secondary">
+            <span id="streak">0</span> <span class="text-xs font-normal">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">flag</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Round</div>
+          <div class="text-lg font-bold text-on-surface" id="progress">0/0</div>
+        </div>
+      </div>
+
+      <!-- Score Points -->
+      <div class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-[22px]">star</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">Mind Joy</div>
+          <div class="text-lg font-bold text-primary">+<span id="score">0</span> XP</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Game Area -->
+  <section class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-md border border-outline-variant/30 flex flex-col gap-6" id="game-area">
+    <div class="flex flex-col items-center justify-center py-12 gap-3 text-on-surface-variant">
+      <span class="material-symbols-outlined animate-spin text-[40px] text-primary">progress_activity</span>
+      <p class="text-base font-semibold">{{ t.get('loading_game', 'Loading game...') }}</p>
+    </div>
+  </section>
+
+  <!-- Voice Control Bar -->
+  <div class="bg-surface-container-low p-4 sm:p-5 rounded-3xl border border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <button type="button" id="voice-btn" onclick="toggleVoice()" class="w-12 h-12 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center hover:brightness-105 active:scale-95 transition-all shadow-sm shrink-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[24px]">mic</span>
+      </button>
+      <div class="flex flex-col">
+        <span class="text-sm font-bold text-on-surface" id="voice-label">{{ t.get('speak_answer_prompt', 'Tap to speak your answer') }}</span>
+        <span class="text-xs text-on-surface-variant">Speaks in Assamese, Bengali, Hindi, or English</span>
+      </div>
+    </div>
+    <div id="speech-feedback" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs"></div>
+  </div>
+
+</main>
 {% endblock %}
 
 {% block scripts %}
@@ -127,6 +213,22 @@ function getFb() {
     return GAME_FEEDBACK[LANGUAGE] || GAME_FEEDBACK['en'];
 }
 
+function speakText(text) {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.85;
+        const bcp47 = LANGUAGE === 'hi' ? 'hi-IN' : LANGUAGE === 'mr' ? 'mr-IN' : LANGUAGE === 'as' ? 'bn-IN' : LANGUAGE === 'bn' ? 'bn-IN' : LANGUAGE === 'mni' ? 'bn-IN' : 'en-IN';
+        u.lang = bcp47;
+        window.speechSynthesis.speak(u);
+    }
+}
+
+function readInstruction() {
+    const txt = document.getElementById('game-instruction').textContent;
+    speakText(txt);
+}
+
 // --- LOAD GAME ---
 async function loadGame() {
     try {
@@ -135,10 +237,7 @@ async function loadGame() {
         
         document.getElementById('game-title').textContent = gameData.game_title;
         document.getElementById('game-instruction').textContent = gameData.game_instruction;
-        document.getElementById('voice-btn').style.display = 'flex';
-        document.getElementById('voice-label').style.display = 'block';
         
-        // Read instruction aloud
         speakText(gameData.game_instruction);
         
         if (GAME_TYPE === 'recognition') {
@@ -152,8 +251,10 @@ async function loadGame() {
         }
     } catch(e) {
         document.getElementById('game-area').innerHTML = `
-            <p style="color: var(--danger); font-size: 20px;">{{ t.get('error_loading', 'Failed to load game. Please try again.') }}</p>
-            <a href="/dashboard" class="btn-primary mt-24" style="width:auto;">← {{ t.get('back_to_home', 'Back to Home') }}</a>
+            <div class="text-center py-8">
+                <p class="text-error font-bold text-lg mb-4">{{ t.get('error_loading', 'Failed to load game. Please check your network.') }}</p>
+                <a href="/dashboard" class="px-6 py-3 rounded-2xl bg-primary text-on-primary font-bold inline-block">← {{ t.get('back_to_home', 'Back to Home') }}</a>
+            </div>
         `;
     }
 }
@@ -166,7 +267,7 @@ function showRecognitionQuestion() {
     }
     
     const sf = document.getElementById('speech-feedback');
-    if (sf) { sf.style.display = 'none'; sf.innerHTML = ''; }
+    if (sf) { sf.classList.add('hidden'); sf.innerHTML = ''; }
     
     const item = gameData.items[currentIndex];
     const area = document.getElementById('game-area');
@@ -175,44 +276,45 @@ function showRecognitionQuestion() {
     
     if (mode === 'image_grid' || mode === 'lineup') {
         const gridHtml = (item.photo_grid || []).map((g, i) => `
-            <div class="photo-grid-card" onclick="selectGridAnswer('${esc(g.name)}', '${esc(item.correct)}', this)" id="grid-${i}">
-                <img src="${g.url}" alt="Photo" style="width:100%; height:120px; object-fit:cover; border-radius:var(--radius-md);">
-                ${mode === 'lineup' ? '' : `<span class="photo-grid-name">${g.name}</span>`}
+            <div class="photo-grid-card cursor-pointer p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container-high transition-all text-center border border-outline-variant/30" onclick="selectGridAnswer('${esc(g.name)}', '${esc(item.correct)}', this)" id="grid-${i}">
+                <img src="${g.url}" alt="Photo" class="w-full h-32 sm:h-40 object-cover rounded-xl mb-2">
+                ${mode === 'lineup' ? '' : `<span class="font-bold text-sm text-on-surface">${g.name}</span>`}
             </div>
         `).join('');
         
         area.innerHTML = `
             <div class="game-question">🔊 ${item.image_desc}</div>
-            <div class="photo-grid-container">${gridHtml}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full">${gridHtml}</div>
         `;
     } else if (mode === 'yes_no') {
         const photoHtml = item.photo_url 
-            ? `<img src="${item.photo_url}" alt="Photo" style="width:200px; height:200px; object-fit:cover; border-radius:var(--radius-lg); border:3px solid var(--border);">` 
-            : `<div class="game-image">${getCategoryEmoji(item.category)}</div>`;
+            ? `<img src="${item.photo_url}" alt="Photo" class="w-48 h-48 sm:w-56 sm:h-56 object-cover rounded-3xl mx-auto shadow-md border-4 border-outline-variant/40">` 
+            : `<div class="text-7xl text-center py-6">${getCategoryEmoji(item.category)}</div>`;
         
         area.innerHTML = `
             <div class="game-question">🔊 ${item.image_desc}</div>
             ${photoHtml}
-            <div class="yesno-buttons">
-                <button class="game-option yesno-btn yes-btn" onclick="selectAnswer('${esc(item.options[0])}', '${esc(item.correct)}', this)" id="opt-0">${item.options[0]}</button>
-                <button class="game-option yesno-btn no-btn" onclick="selectAnswer('${esc(item.options[1])}', '${esc(item.correct)}', this)" id="opt-1">${item.options[1]}</button>
+            <div class="flex justify-center gap-4 mt-4">
+                <button class="game-option px-8 py-4 bg-primary text-on-primary text-xl font-bold rounded-2xl shadow-md" onclick="selectAnswer('${esc(item.options[0])}', '${esc(item.correct)}', this)" id="opt-0">${item.options[0]}</button>
+                <button class="game-option px-8 py-4 bg-secondary text-on-secondary text-xl font-bold rounded-2xl shadow-md" onclick="selectAnswer('${esc(item.options[1])}', '${esc(item.correct)}', this)" id="opt-1">${item.options[1]}</button>
             </div>
         `;
     } else {
         let imageHtml;
         if (item.is_real_photo && item.photo_url) {
-            imageHtml = `<img src="${item.photo_url}" alt="Family photo" style="width:200px; height:200px; object-fit:cover; border-radius:var(--radius-lg); border:3px solid var(--border);">`;
+            imageHtml = `<img src="${item.photo_url}" alt="Family photo" class="w-48 h-48 sm:w-56 sm:h-56 object-cover rounded-3xl mx-auto shadow-md border-4 border-outline-variant/40">`;
         } else {
-            imageHtml = `<div class="game-image">${getCategoryEmoji(item.category)}</div>`;
+            imageHtml = `<div class="text-7xl text-center py-6">${getCategoryEmoji(item.category)}</div>`;
         }
         
         area.innerHTML = `
             <div class="game-question">🔊 ${item.image_desc}</div>
             ${imageHtml}
-            <div class="game-options" id="options-container">
+            <div class="game-options mt-4" id="options-container">
                 ${item.options.map((opt, i) => `
-                    <button class="game-option" onclick="selectAnswer('${esc(opt)}', '${esc(item.correct)}', this)" id="opt-${i}">
-                        ${opt}
+                    <button class="game-option flex items-center justify-between p-4" onclick="selectAnswer('${esc(opt)}', '${esc(item.correct)}', this)" id="opt-${i}">
+                        <span class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-sm mr-2">${String.fromCharCode(65 + i)}</span>
+                        <span class="flex-1 text-center font-bold">${opt}</span>
                     </button>
                 `).join('')}
             </div>
@@ -230,21 +332,18 @@ function selectGridAnswer(selected, correct, el) {
     const fb = getFb();
     
     if (selected === correct) {
-        el.classList.add('correct');
+        el.classList.add('border-primary', 'bg-primary-fixed');
         correctCount++;
         streakCount++;
         scorePoints += 50 * Math.min(streakCount, 5);
         speakText(fb.correct);
-        showFeedback(fb.badgeCorrect, 'var(--primary)');
+        showFeedback(fb.badgeCorrect, '#005c55');
     } else {
-        el.classList.add('wrong');
-        document.querySelectorAll('.photo-grid-card').forEach(c => {
-            if (c.querySelector('.photo-grid-name')?.textContent.trim() === correct) c.classList.add('correct');
-        });
+        el.classList.add('border-error', 'bg-error-container');
         streakCount = 0;
         hearts = Math.max(0, hearts - 1);
         speakText(`${fb.answer} ${correct}.`);
-        showFeedback(fb.badgeAnswer(correct), 'var(--accent)');
+        showFeedback(fb.badgeAnswer(correct), '#a60419');
     }
     
     document.getElementById('hearts').textContent = hearts;
@@ -252,14 +351,11 @@ function selectGridAnswer(selected, correct, el) {
     document.getElementById('score').textContent = scorePoints;
     document.getElementById('progress').textContent = `${currentIndex + 1}/${totalCount}`;
     
-    setTimeout(() => { currentIndex++; showRecognitionQuestion(); }, 2500);
+    setTimeout(() => { currentIndex++; showRecognitionQuestion(); }, 2200);
 }
 
 function getCategoryEmoji(cat) {
-    const emojis = {
-        family: '👤', objects: '📦', cultural: '🎭', 
-        food: '🍽️', places: '🏛️'
-    };
+    const emojis = { family: '👤', objects: '📦', cultural: '🎭', food: '🍽️', places: '🏛️' };
     return emojis[cat] || '❓';
 }
 
@@ -276,16 +372,16 @@ function selectAnswer(selected, correct, btn) {
         streakCount++;
         scorePoints += 50 * Math.min(streakCount, 5);
         speakText(fb.correct);
-        showFeedback(fb.badgeCorrect, 'var(--primary)');
+        showFeedback(fb.badgeCorrect, '#005c55');
     } else {
         btn.classList.add('wrong');
         document.querySelectorAll('.game-option').forEach(o => {
-            if (o.textContent.trim() === correct) o.classList.add('correct');
+            if (o.textContent.trim().includes(correct)) o.classList.add('correct');
         });
         streakCount = 0;
         hearts = Math.max(0, hearts - 1);
         speakText(`${fb.answer} ${correct}.`);
-        showFeedback(fb.badgeAnswer(correct), 'var(--accent)');
+        showFeedback(fb.badgeAnswer(correct), '#a60419');
     }
     
     document.getElementById('hearts').textContent = hearts;
@@ -296,7 +392,7 @@ function selectAnswer(selected, correct, btn) {
     setTimeout(() => {
         currentIndex++;
         showRecognitionQuestion();
-    }, 2500);
+    }, 2200);
 }
 
 // --- PATTERN GAME ---
@@ -326,7 +422,7 @@ function showPatternRound() {
             return `
                 <div class="pattern-cell motif-cell" id="cell-${i}" data-color="${motif}" 
                      onclick="tapPattern(${i}, '${motif}')" 
-                     style="--motif-color: ${color}; border: 2.5px solid ${color}20;">
+                     style="--motif-color: ${color};">
                     <div class="motif-svg">${svg}</div>
                     <span class="motif-label" style="color: ${color};">${name}</span>
                 </div>
@@ -334,7 +430,7 @@ function showPatternRound() {
         }).join('')
         : gameData.colors_available.map((color, i) => `
             <div class="pattern-cell" id="cell-${i}" data-color="${color}" onclick="tapPattern(${i}, '${color}')">
-                ${color}
+                <span class="font-bold text-lg">${color}</span>
             </div>
         `).join('');
     
@@ -343,13 +439,12 @@ function showPatternRound() {
         <div class="pattern-grid" id="pattern-grid">
             ${motifCells}
         </div>
-        <p id="pattern-status" style="font-size:20px; font-weight:700; color:var(--text-secondary); margin-top:16px;">
+        <p id="pattern-status" class="text-center font-bold text-base sm:text-lg text-on-surface-variant mt-4">
             ${fb.watchCarefully}
         </p>
     `;
     
     speakText(fb.roundWatch(round.round));
-    
     setTimeout(() => flashPattern(round.pattern, 0, round.display_time), 1000);
 }
 
@@ -360,7 +455,7 @@ function flashPattern(pattern, idx, displayTime) {
         const statusEl = document.getElementById('pattern-status');
         if (statusEl) {
             statusEl.textContent = fb.yourTurn;
-            statusEl.style.color = 'var(--primary-dark)';
+            statusEl.style.color = '#005c55';
         }
         speakText(fb.yourTurn);
         return;
@@ -372,13 +467,11 @@ function flashPattern(pattern, idx, displayTime) {
     
     cells.forEach(cell => {
         if (cell.dataset.color === color) {
-            cell.classList.add('flash');
-            cell.classList.add('active');
+            cell.classList.add('flash', 'active');
             setTimeout(() => {
-                cell.classList.remove('flash');
-                cell.classList.remove('active');
-                setTimeout(() => flashPattern(pattern, idx + 1, displayTime), 400);
-            }, displayTime || 800);
+                cell.classList.remove('flash', 'active');
+                setTimeout(() => flashPattern(pattern, idx + 1, displayTime), 350);
+            }, displayTime || 750);
         }
     });
 }
@@ -388,21 +481,20 @@ function tapPattern(idx, color) {
     
     const cell = document.getElementById('cell-' + idx);
     cell.classList.add('active');
-    setTimeout(() => cell.classList.remove('active'), 300);
+    setTimeout(() => cell.classList.remove('active'), 250);
     
     playerPattern.push(color);
     const fb = getFb();
     
     const expectedIdx = playerPattern.length - 1;
     if (currentPattern[expectedIdx] !== color) {
-        // Wrong!
         streakCount = 0;
         hearts = Math.max(0, hearts - 1);
         
         const nameMap = gameData.motif_names || gameData.color_names || {};
         const names = currentPattern.map(c => nameMap[c] || c).join(', ');
         speakText(fb.notQuite(names));
-        showFeedback(fb.badgePattern(currentPattern.join(' → ')), 'var(--accent)');
+        showFeedback(fb.badgePattern(currentPattern.join(' → ')), '#a60419');
         
         document.getElementById('hearts').textContent = hearts;
         document.getElementById('streak').textContent = streakCount;
@@ -411,18 +503,17 @@ function tapPattern(idx, color) {
         setTimeout(() => {
             patternRoundIndex++;
             showPatternRound();
-        }, 2500);
+        }, 2200);
         return;
     }
     
     if (playerPattern.length === currentPattern.length) {
-        // Correct!
         correctCount++;
         streakCount++;
         scorePoints += 60 * Math.min(streakCount, 5);
         
         speakText(fb.perfect);
-        showFeedback(fb.badgeCorrect, 'var(--primary)');
+        showFeedback(fb.badgeCorrect, '#005c55');
         
         document.getElementById('streak').textContent = streakCount;
         document.getElementById('score').textContent = scorePoints;
@@ -431,20 +522,75 @@ function tapPattern(idx, color) {
         setTimeout(() => {
             patternRoundIndex++;
             showPatternRound();
-        }, 2000);
+        }, 1800);
     }
 }
 
-// --- FEEDBACK ---
 function showFeedback(text, color) {
-    const status = document.getElementById('pattern-status') || document.getElementById('game-area');
     const fb = document.createElement('div');
     fb.style.cssText = `position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); 
-        background:white; padding:24px 40px; border-radius:20px; font-size:24px; font-weight:800; 
-        color:${color}; z-index:100; box-shadow:0 8px 32px rgba(0,0,0,0.2); animation:bounce-in 0.5s ease;`;
+        background:white; padding:20px 36px; border-radius:24px; font-size:22px; font-weight:800; 
+        color:${color}; z-index:100; box-shadow:0 8px 32px rgba(0,0,0,0.18); border: 2px solid ${color};`;
     fb.textContent = text;
     document.body.appendChild(fb);
-    setTimeout(() => fb.remove(), 2000);
+    setTimeout(() => fb.remove(), 1800);
+}
+
+// --- VOICE RECOGNITION ---
+function toggleVoice() {
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+        alert('Voice recognition not supported in this browser.');
+        return;
+    }
+    
+    if (isListening) {
+        if (recognition) recognition.stop();
+        isListening = false;
+        document.getElementById('voice-btn').classList.remove('bg-error', 'text-on-error');
+        return;
+    }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    const langMap = {'hi': 'hi-IN', 'mr': 'mr-IN', 'as': 'bn-IN', 'bn': 'bn-IN', 'mni': 'bn-IN', 'en': 'en-IN'};
+    recognition.lang = langMap[LANGUAGE] || 'en-IN';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    
+    recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('voice-btn').classList.add('bg-primary', 'text-on-primary');
+        const sf = document.getElementById('speech-feedback');
+        sf.classList.remove('hidden');
+        sf.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary-fixed text-primary';
+        sf.textContent = 'Listening... Speak your answer';
+    };
+    
+    recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript.trim();
+        const sf = document.getElementById('speech-feedback');
+        sf.textContent = `Heard: "${transcript}"`;
+        
+        // Find matching option
+        const options = document.querySelectorAll('.game-option');
+        let matched = false;
+        options.forEach(opt => {
+            if (opt.textContent.toLowerCase().includes(transcript.toLowerCase())) {
+                opt.click();
+                matched = true;
+            }
+        });
+        if (!matched && options.length > 0) {
+            options[0].click(); // gentle fallback
+        }
+    };
+    
+    recognition.onend = () => {
+        isListening = false;
+        document.getElementById('voice-btn').classList.remove('bg-primary', 'text-on-primary');
+    };
+    
+    try { recognition.start(); } catch(err) { console.warn(err); }
 }
 
 // --- END GAME ---
@@ -456,412 +602,16 @@ function endGame() {
             game_type: GAME_TYPE,
             correct: correctCount,
             total: totalCount,
-            domain: gameData.domain || 'Memory'
+            domain: (gameData && gameData.domain) || 'Memory'
         })
-    }).then(r => r.json()).then(data => {
+    }).then(r => r.json()).then(() => {
+        window.location.href = '/results';
+    }).catch(() => {
         window.location.href = '/results';
     });
 }
 
-// --- TRANSLITERATION & PHONETIC NORMALIZATION ---
-const INDIC_MAP = {
-    // Bengali / Assamese vowels & matras
-    'অ':'a','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri',
-    'এ':'e','ঐ':'ai','ও':'o','ঔ':'au',
-    'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri',
-    'ে':'e','ৈ':'ai','ো':'o','ৌ':'au','্':'',
-    // Bengali / Assamese consonants
-    'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng',
-    'চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'ny',
-    'ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n',
-    'ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n',
-    'প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m',
-    'য':'j','ৰ':'r','র':'r','ল':'l','ৱ':'w',
-    'শ':'sh','ষ':'sh','স':'s','হ':'h',
-    'ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t','ং':'ng','ঃ':'h','ঁ':'',
-    // Bengali digits
-    '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9',
-    // Devanagari vowels & matras
-    'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri',
-    'ए':'e','ऐ':'ai','ओ':'o','औ':'au',
-    'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri',
-    'े':'e','ै':'ai','ो':'o','ौ':'au','्':'',
-    // Devanagari consonants
-    'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng',
-    'च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny',
-    'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n',
-    'त':'t','थ':'th','द':'d','ध':'dh','न':'n',
-    'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m',
-    'य':'y','र':'r','ल':'l','ळ':'l','व':'v',
-    'श':'sh','ष':'sh','स':'s','ह':'h',
-    'ड़':'r','ढ़':'rh','य़':'y','ं':'n','ः':'h','ँ':'',
-    // Devanagari digits
-    '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'
-};
-
-function indicToLatin(str) {
-    if (!str) return '';
-    let out = '';
-    for (let i = 0; i < str.length; i++) {
-        out += INDIC_MAP[str[i]] !== undefined ? INDIC_MAP[str[i]] : str[i];
-    }
-    return out.toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function normPhonetic(s) {
-    return (s || '').toLowerCase()
-        .replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u')
-        .replace(/sh/g, 's').replace(/th/g, 't').replace(/dh/g, 'd')
-        .replace(/bh/g, 'b').replace(/ph/g, 'p').replace(/kh/g, 'k')
-        .replace(/gh/g, 'g').replace(/jh/g, 'j').replace(/ch/g, 'c');
-}
-
-function getOptionIndexFromSpeech(text) {
-    const t = (text || '').trim().toLowerCase();
-    
-    // Direct digit checks or specific ordinal phrases anywhere in speech
-    if (/[1১१]/.test(t) || /(^|\s)(one|first|1st|option 1|number 1|no 1|a|এক|প্ৰথম|প্ৰথমটো|১ম|প্রথম|पहला|प्रथम|पहिला)(\s|$)/i.test(t)) return 0;
-    if (/[2২२]/.test(t) || /(^|\s)(two|second|2nd|option 2|number 2|no 2|b|দুই|দ্বিতীয়|দ্বিতীয়টো|২য়|দ্বিতীয়|दूसरा|द्वितीय|दुसरा)(\s|$)/i.test(t)) return 1;
-    if (/[3৩३]/.test(t) || /(^|\s)(three|third|3rd|option 3|number 3|no 3|c|তিনি|তিন|তৃতীয়|তৃতীয়টো|৩য়|तृतीय|तीसरा|तिसरा)(\s|$)/i.test(t)) return 2;
-    if (/[4৪४]/.test(t) || /(^|\s)(four|fourth|4th|option 4|number 4|no 4|d|চাৰি|চার|চতুৰ্থ|চতুৰ্থটো|৪ৰ্থ|चतुर्थ|चौथा)(\s|$)/i.test(t)) return 3;
-
-    // Binary Yes / No
-    if (/(^|\s)(yes|yeah|yep|হৌই|হয়|হ্যাঁ|हाँ|हो|সঁচা|true)(\s|$)/i.test(t)) return 0;
-    if (/(^|\s)(no|nope|নত্তে|নহয়|না|नहीं|नाही|মিছা|false)(\s|$)/i.test(t)) return 1;
-
-    return -1;
-}
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function showSpeechLive(text) {
-    const box = document.getElementById('speech-feedback');
-    if (!box) return;
-    box.style.display = 'block';
-    box.style.background = 'rgba(99, 102, 241, 0.12)';
-    box.style.border = '1.5px solid #6366f1';
-    box.style.color = '#3730a3';
-    box.innerHTML = `🎙️ <em>"${escapeHtml(text)}"</em>`;
-}
-
-function showSpeechMatch(spoken, selectedText) {
-    const box = document.getElementById('speech-feedback');
-    if (!box) return;
-    box.style.display = 'block';
-    box.style.background = 'rgba(16, 185, 129, 0.15)';
-    box.style.border = '1.5px solid #10b981';
-    box.style.color = '#065f46';
-    box.innerHTML = `✅ <strong>"${escapeHtml(selectedText)}"</strong> selected!`;
-    setTimeout(() => { if (box) box.style.display = 'none'; }, 2200);
-}
-
-function showSpeechUnmatched(spoken) {
-    const box = document.getElementById('speech-feedback');
-    if (!box) return;
-    const hints = {
-        'as': '১, ২, ৩, ৪ বা নামটো কওক',
-        'bn': '১, ২, ৩, ৪ বা নামটি বলুন',
-        'hi': '१, २, ३, ४ या नाम बोलें',
-        'mr': '१, २, ३, ४ किंवा नाव बोला',
-        'mni': '১, ২, ৩, ৪ নত্রগা মিং হায়বীয়ু',
-        'en': 'Say 1, 2, 3, 4 or the name'
-    };
-    const hint = hints[LANGUAGE] || hints['en'];
-    box.style.display = 'block';
-    box.style.background = 'rgba(245, 158, 11, 0.15)';
-    box.style.border = '1.5px solid #f59e0b';
-    box.style.color = '#92400e';
-    box.innerHTML = `⚠️ Heard: <em>"${escapeHtml(spoken)}"</em><br><small style="font-size:12px; font-weight:700;">💡 ${hint}</small>`;
-}
-
-function matchAndSelectVoiceAnswer(rawTranscript) {
-    if (!rawTranscript) return false;
-    const transcript = rawTranscript.trim().toLowerCase();
-    console.log('Processing voice answer:', rawTranscript);
-    
-    const optIdx = getOptionIndexFromSpeech(rawTranscript);
-    
-    if (GAME_TYPE === 'recognition') {
-        const options = Array.from(document.querySelectorAll('.game-option:not(.disabled)'));
-        const cards = Array.from(document.querySelectorAll('.photo-grid-card:not(.disabled)'));
-        
-        // 1. Ordinal / number index match
-        if (optIdx >= 0) {
-            if (options.length > optIdx) {
-                const target = options[optIdx];
-                showSpeechMatch(rawTranscript, target.textContent.trim());
-                target.click();
-                return true;
-            }
-            if (cards.length > optIdx) {
-                const target = cards[optIdx];
-                const name = target.querySelector('.photo-grid-name')?.textContent.trim() || `Option ${optIdx + 1}`;
-                showSpeechMatch(rawTranscript, name);
-                target.click();
-                return true;
-            }
-        }
-        
-        // 2. Name & text matching with transliteration and phonetic equivalence
-        const cleanTrans = indicToLatin(rawTranscript);
-        const normTrans = normPhonetic(cleanTrans);
-        const latinTokens = cleanTrans.split(/\s+/).filter(t => t.length >= 2);
-        
-        for (const opt of options) {
-            const rawText = opt.textContent.trim();
-            const cleanOpt = indicToLatin(rawText);
-            const normOpt = normPhonetic(cleanOpt);
-            
-            // Exact matches
-            if (rawText.toLowerCase() === transcript || 
-                cleanOpt === cleanTrans || 
-                normOpt === normTrans) {
-                showSpeechMatch(rawTranscript, rawText);
-                opt.click();
-                return true;
-            }
-            
-            // Token match: if spoken utterance contains the name as a word
-            const tokenMatch = latinTokens.some(t => normPhonetic(t) === normOpt || (normOpt.length >= 3 && normPhonetic(t) === normOpt));
-            // Phrase inclusion
-            const phraseMatch = normOpt.length >= 3 && normTrans.includes(normOpt);
-            
-            if (tokenMatch || phraseMatch) {
-                showSpeechMatch(rawTranscript, rawText);
-                opt.click();
-                return true;
-            }
-        }
-        
-        // Match against photo grid cards
-        for (const card of cards) {
-            const nameEl = card.querySelector('.photo-grid-name');
-            if (!nameEl) continue;
-            const rawName = nameEl.textContent.trim();
-            const cleanName = indicToLatin(rawName);
-            const normName = normPhonetic(cleanName);
-            
-            if (rawName.toLowerCase() === transcript || 
-                cleanName === cleanTrans || 
-                normName === normTrans ||
-                latinTokens.some(t => normPhonetic(t) === normName) ||
-                (normName.length >= 3 && normTrans.includes(normName))) {
-                showSpeechMatch(rawTranscript, rawName);
-                card.click();
-                return true;
-            }
-        }
-    } else if (GAME_TYPE === 'pattern') {
-        const cells = Array.from(document.querySelectorAll('.pattern-cell'));
-        if (optIdx >= 0 && cells.length > optIdx) {
-            const target = cells[optIdx];
-            showSpeechMatch(rawTranscript, target.dataset.color || `Cell ${optIdx + 1}`);
-            target.click();
-            return true;
-        }
-        
-        const cleanTrans = indicToLatin(rawTranscript);
-        const normTrans = normPhonetic(cleanTrans);
-        const names = gameData.motif_names || gameData.color_names || {};
-        
-        for (const cell of cells) {
-            const color = cell.dataset.color || '';
-            const localizedName = names[color] || color;
-            const cleanName = indicToLatin(localizedName);
-            const normName = normPhonetic(cleanName);
-            
-            if (transcript.includes(color.toLowerCase()) || 
-                transcript.includes(localizedName.toLowerCase()) ||
-                normTrans.includes(normName) ||
-                normName.includes(normTrans)) {
-                showSpeechMatch(rawTranscript, localizedName);
-                cell.click();
-                return true;
-            }
-        }
-    }
-    
-    showSpeechUnmatched(rawTranscript);
-    return false;
-}
-
-// --- VOICE CONTROL ---
-let capturedVoiceTranscript = '';
-
-function toggleVoice() {
-    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-        alert(LANGUAGE === 'hi' ? 'इस ब्राउज़र में आवाज़ समर्थित नहीं है। कृपया Chrome या Edge का उपयोग करें।'
-            : LANGUAGE === 'mr' ? 'या ब्राउझरमध्ये आवाज समर्थित नाही. कृपया Chrome किंवा Edge वापरा.'
-            : LANGUAGE === 'as' ? 'এই ব্ৰাউজাৰত ভইচ সমৰ্থিত নহয়। অনুগ্ৰহ কৰি Chrome বা Edge ব্যৱহাৰ কৰক।'
-            : LANGUAGE === 'bn' ? 'এই ব্রাউজারে ভয়েস সমর্থিত নয়। অনুগ্রহ করে Chrome বা Edge ব্যবহার করুন।'
-            : LANGUAGE === 'mni' ? 'ব্রাউজরসিদা খোঞ্জেল য়াওদে। Chrome নত্রগা Edge শীজিন্নবীয়ু।'
-            : 'Voice not supported in this browser. Use Chrome or Edge.');
-        return;
-    }
-    
-    const btn = document.getElementById('voice-btn');
-    const vLbl = document.getElementById('voice-label');
-    const fbBox = document.getElementById('speech-feedback');
-    
-    if (isListening && recognition) {
-        recognition.stop();
-        isListening = false;
-        btn.classList.remove('listening');
-        if (vLbl) vLbl.textContent = '{{ t.get("speak_answer_prompt", "Tap to speak your answer") }}';
-        return;
-    }
-    
-    if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-    }
-    
-    capturedVoiceTranscript = '';
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRecognition();
-    
-    // Map languages safely: Chrome doesn't support as-IN or mni-IN, map to bn-IN
-    const langMap = {
-        'hi': 'hi-IN',
-        'mr': 'mr-IN',
-        'as': 'bn-IN',
-        'bn': 'bn-IN',
-        'mni': 'bn-IN',
-        'ta': 'ta-IN',
-        'en': 'en-IN'
-    };
-    recognition.lang = langMap[LANGUAGE] || 'en-IN';
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    
-    recognition.onstart = () => {
-        isListening = true;
-        btn.classList.add('listening');
-        if (vLbl) {
-            vLbl.textContent = '🎙️ ' + (LANGUAGE === 'hi' ? 'सुन रहा हूँ... बोलिए' 
-                                      : LANGUAGE === 'mr' ? 'ऐकत आहे... बोला' 
-                                      : LANGUAGE === 'as' ? 'শুনি আছোঁ... কওক' 
-                                      : LANGUAGE === 'bn' ? 'শুনছি... বলুন' 
-                                      : LANGUAGE === 'mni' ? 'তাবিবা... হায়বীয়ু' 
-                                      : 'Listening... speak now');
-        }
-        if (fbBox) {
-            fbBox.style.display = 'block';
-            fbBox.style.background = 'rgba(99, 102, 241, 0.08)';
-            fbBox.style.border = '1.5px dashed #6366f1';
-            fbBox.style.color = '#4338ca';
-            fbBox.innerHTML = `🎙️ ` + (LANGUAGE === 'as' ? 'কওক (নাম বা ১, ২, ৩, ৪)...'
-                                  : LANGUAGE === 'bn' ? 'বলুন (নাম বা ১, ২, ৩, ৪)...'
-                                  : LANGUAGE === 'hi' ? 'बोलिए (नाम या १, २, ३, ४)...'
-                                  : LANGUAGE === 'mr' ? 'बोला (नाव किंवा १, २, ३, ४)...'
-                                  : LANGUAGE === 'mni' ? 'হায়বীয়ু (মিং নত্রগা ১, ২, ৩, ৪)...'
-                                  : 'Speak (name or 1, 2, 3, 4)...');
-        }
-    };
-    
-    recognition.onresult = (e) => {
-        let interim = '';
-        let final = '';
-        for (let i = e.resultIndex; i < e.results.length; ++i) {
-            if (e.results[i].isFinal) {
-                final += e.results[i][0].transcript;
-            } else {
-                interim += e.results[i][0].transcript;
-            }
-        }
-        
-        capturedVoiceTranscript = (final || interim || '').trim();
-        if (capturedVoiceTranscript) {
-            showSpeechLive(capturedVoiceTranscript);
-        }
-        
-        if (final.trim()) {
-            const matched = matchAndSelectVoiceAnswer(final.trim());
-            if (matched && recognition) {
-                capturedVoiceTranscript = '';
-                try { recognition.stop(); } catch(err) {}
-            }
-        }
-    };
-    
-    recognition.onend = () => {
-        isListening = false;
-        btn.classList.remove('listening');
-        if (vLbl) vLbl.textContent = '{{ t.get("speak_answer_prompt", "Tap to speak your answer") }}';
-        
-        if (capturedVoiceTranscript) {
-            const textToProcess = capturedVoiceTranscript;
-            capturedVoiceTranscript = '';
-            matchAndSelectVoiceAnswer(textToProcess);
-        }
-    };
-    
-    recognition.onerror = (e) => {
-        console.warn('Speech recognition error:', e.error);
-        if (e.error === 'language-not-supported' && recognition.lang !== 'en-IN') {
-            recognition.lang = 'en-IN';
-            try { recognition.start(); return; } catch(err) {}
-        }
-        isListening = false;
-        btn.classList.remove('listening');
-        if (vLbl) vLbl.textContent = '{{ t.get("speak_answer_prompt", "Tap to speak your answer") }}';
-    };
-    
-    try {
-        recognition.start();
-    } catch(err) {
-        console.warn('Recognition start exception:', err);
-    }
-}
-
-// --- TTS ---
-function speakText(text) {
-    const useLang = LANGUAGE || 'en';
-    fetch('/api/tts/speak', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text: text, lang: useLang})
-    }).then(r => {
-        if (!r.ok) throw new Error('TTS stream failed');
-        return r.blob();
-    }).then(blob => {
-        const a = new Audio(URL.createObjectURL(blob));
-        a.play().catch(() => browserSpeakGame(text));
-    }).catch(() => browserSpeakGame(text));
-}
-
-function browserSpeakGame(text) {
-    if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 0.8;
-        const bcp47 = LANGUAGE === 'hi' ? 'hi-IN' 
-                     : LANGUAGE === 'mr' ? 'mr-IN' 
-                     : LANGUAGE === 'as' ? 'bn-IN' 
-                     : LANGUAGE === 'bn' ? 'bn-IN' 
-                     : LANGUAGE === 'mni' ? 'bn-IN' 
-                     : LANGUAGE === 'ta' ? 'ta-IN' 
-                     : 'en-IN';
-        u.lang = bcp47;
-        const voices = speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(bcp47.split('-')[0]));
-        if (match) u.voice = match;
-        speechSynthesis.speak(u);
-    }
-}
-
-function readInstruction() {
-    if (gameData) speakText(gameData.game_instruction);
-}
-
-// Start
-loadGame();
+// Start game on load
+window.addEventListener('load', loadGame);
 </script>
 {% endblock %}
